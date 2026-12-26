@@ -740,6 +740,90 @@
             border-color: var(--accent-pink);
         }
 
+        /* Pipeline Card: one wide card, with the ten pixels instead of an icon */
+        .work-section {
+            margin-top: 48px;
+            animation-delay: 1.05s;
+        }
+
+        .app-card.pipeline {
+            --card-accent: #fb923c;
+            background: linear-gradient(145deg, rgba(251, 146, 60, 0.14), rgba(244, 114, 182, 0.1));
+            box-shadow: 0 8px 32px rgba(251, 146, 60, 0.16);
+            min-height: 0;
+        }
+
+        .app-card.pipeline:hover {
+            box-shadow: 0 16px 48px rgba(251, 146, 60, 0.3);
+        }
+
+        .pipeline-ten {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+        .pipeline .app-name {
+            background: linear-gradient(135deg, #fb923c, var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-wrap: balance;
+        }
+
+        .pipeline .app-tagline span {
+            display: inline-block; /* breaks between the sentences first */
+        }
+
+        .pipeline .app-cta {
+            background: rgba(251, 146, 60, 0.18);
+            color: #fb923c;
+            border: 1px solid rgba(251, 146, 60, 0.3);
+            margin-top: 22px;
+        }
+
+        .pipeline:hover .app-cta {
+            background: rgba(251, 146, 60, 0.35);
+            border-color: #fb923c;
+        }
+
+        @media (prefers-color-scheme: light) {
+            .app-card.pipeline {
+                background: linear-gradient(145deg, rgba(234, 88, 12, 0.08), rgba(236, 72, 153, 0.07));
+                box-shadow: 0 8px 32px rgba(234, 88, 12, 0.12);
+            }
+
+            .app-card.pipeline:hover {
+                box-shadow: 0 16px 48px rgba(234, 88, 12, 0.22);
+            }
+
+            .pipeline .app-name {
+                background: linear-gradient(135deg, #ea580c, #db2777);
+                -webkit-background-clip: text;
+                background-clip: text;
+            }
+
+            .pipeline .app-cta {
+                background: rgba(234, 88, 12, 0.1);
+                color: #c2410c;
+                border-color: rgba(234, 88, 12, 0.25);
+            }
+
+            .pipeline:hover .app-cta {
+                background: rgba(234, 88, 12, 0.18);
+                border-color: #ea580c;
+            }
+        }
+
+        /* An extension that darkens pages dims gradient text until it is hard to read: plain colour then */
+        .darkened .pipeline .app-name {
+            background: none;
+            color: #c2410c;
+            -webkit-text-fill-color: currentColor;
+        }
+
         /* Footer */
         .footer {
             margin-top: 60px;
@@ -833,6 +917,20 @@
             </div>
         </section>
 
+        <section class="apps-section work-section">
+            <h2 class="apps-title">How I Work</h2>
+
+            <a href="/pipeline" class="app-card pipeline">
+                <picture style="display: contents">
+                    <source srcset="pipeline-ten-light.svg" media="(prefers-color-scheme: light)">
+                    <img src="pipeline-ten.svg" alt="" class="pipeline-ten" width="312" height="64">
+                </picture>
+                <h3 class="app-name">How I ship ten tasks at once</h3>
+                <p class="app-tagline"><span>Every task gets its own Claude chat.</span> <span>All I do is test.</span></p>
+                <span class="app-cta">See it run &rarr;</span>
+            </a>
+        </section>
+
         <footer class="footer">
             <p class="footer-text">Made with <span>&hearts;</span> and lots of coffee</p>
         </footer>
@@ -873,6 +971,16 @@
             e.preventDefault();
             tooltipTrigger.classList.toggle('active');
         });
+
+        // Is an extension darkening the page? Then plain white no longer comes out white
+        const white = document.createElement('i');
+        white.style.cssText = 'position: absolute; width: 1px; height: 1px; opacity: 0; background-color: #fff';
+        document.body.appendChild(white);
+        const checkDarkened = () => {
+            const [r, g, b] = getComputedStyle(white).backgroundColor.match(/[\d.]+/g).map(Number);
+            document.documentElement.classList.toggle('darkened', r + g + b < 384);
+        };
+        [0, 500, 2000, 6000].forEach((ms) => setTimeout(checkDarkened, ms));
 
         // Dismiss tooltip when tapping elsewhere
         document.addEventListener('click', (e) => {
