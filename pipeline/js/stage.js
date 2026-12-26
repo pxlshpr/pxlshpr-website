@@ -429,6 +429,8 @@ export function createStage(root, { onCell, onNode } = {}) {
     get paused() { return paused; }, set paused(v) { setPaused(v); },
     get speed() { return speed; }, set speed(v) { speed = v; watchers.forEach(f => f()); },
     get manual() { return s.manual; }, set manual(v) { sim.setManual(v); setPaused(false); watchers.forEach(f => f()); },
+    // where the lit part of a moment starts, in the picture's own pixels
+    top: id => Math.min(...MOMENTS[id].on.map(n => n === 'cells' ? L.shelf.y : n === 'chat' ? (L.wide ? 0 : L.bubble.y) : L[n].y)),
     cell: i => ({ rect: L.cells[i], task: s.cells[i] == null ? null : s.tasks[s.cells[i]] }),
     spot: i => ({ ...vis[i] }),
     canvas, repaint: () => { snap = true; paint(0); },
