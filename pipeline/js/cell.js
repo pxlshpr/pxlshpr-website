@@ -2,7 +2,7 @@
 // pixel walks you through a task's whole life: seven stops on one long floor.
 // Swiping is native scrolling; the canvas behind only follows it.
 import {
-  PX, INK, LOGO, theme, clamp, lerp, ease, part, box, rr, dither, critter, blinkAt, cursor, measure, along,
+  PX, DEEP, INK, LOGO, shaded, theme, clamp, lerp, ease, part, box, rr, dither, critter, blinkAt, cursor, measure, along,
   text, tick, phone, fit, still, folder, chip, laptop, dots, bubble,
 } from './draw.js';
 
@@ -196,10 +196,11 @@ export function createInside(dialog, stage) {
     g.save(); rr(g, r.x, r.y, r.w, r.h, rad); g.clip();
     g.fillStyle = theme.panel; g.fillRect(r.x, r.y, r.w, r.h);
     const fill = k.st === 'work' ? k.p : k.st === 'clone' ? 0 : 1, f0 = from.y + 23 + (from.h - 23) * (1 - fill), fy = lerp(f0, floor, e), u = lerp(6, 12, e);
-    g.fillStyle = c; g.fillRect(r.x, fy + u * 1.5, r.w, H); g.fillRect(r.x, r.y, r.w, tab);
+    const ground = () => { g.fillRect(r.x, fy + u * 1.5, r.w, H); g.fillRect(r.x, r.y, r.w, tab); }, soil = shaded() ? DEEP[k.color] : c;
+    g.fillStyle = c; ground(); if (soil !== c) { g.globalAlpha = e; g.fillStyle = soil; ground(); g.globalAlpha = 1; }
     if (p < 1) { const fade = clamp(1 - e * 2.4); text(g, String(k.id), r.x + lerp(9, 16, e), r.y + lerp(18, tabH - 17, e), lerp(20, 32, e), INK, { w: 700 }); if (fade) text(g, word(k.st), r.x + 31, r.y + 16, 12, INK, { f: 'Space Grotesk', w: 500, alpha: fade }); }
     // the floor's edge is pixels, and it moves with the ground
-    const off = -(sl % (u * 8)); dither(g, off - u * 8, fy - u * .5, W + u * 24, u * 2, u, c, (x, y) => y > .5 ? .8 : .18);
+    const off = -(sl % (u * 8)); dither(g, off - u * 8, fy - u * .5, W + u * 24, u * 2, u, e > .6 ? soil : c, (x, y) => y > .5 ? .8 : .18);
     const z = Math.min((W < 760 ? W : S) / 352, (floor - tabH - 18) / 292, 1.7), show = clamp((e - .55) / .45);
     const at = i => W / 2 + i * S - sl;
     if (show > 0) {

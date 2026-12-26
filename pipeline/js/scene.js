@@ -1,6 +1,6 @@
 // A small drawing that belongs to a section: it takes the section's colours,
 // keeps its own clock, and only runs while it can be seen.
-import { fit, loop, still } from './draw.js';
+import { fit, loop, onTheme, still } from './draw.js';
 
 export function palette(el) {
   const c = getComputedStyle(el), v = n => c.getPropertyValue(n).trim();
@@ -14,7 +14,7 @@ export function scene(host, w, h, draw, { max = 1.6, seen } = {}) {
   const paint = dt => { if (!W) return; g.clearRect(0, 0, W, h * z); g.save(); g.translate((W - w * z) / 2, 0); g.scale(z, z); draw(g, { C, T, dt }); g.restore(); };
   const size = () => { W = host.clientWidth; if (!W) return; z = Math.min(W / w, max); g = fit(canvas, W, Math.round(h * z)); paint(0); };
   new ResizeObserver(size).observe(host); size();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => requestAnimationFrame(() => { C = palette(host); paint(0); }));
+  onTheme(() => { C = palette(host); paint(0); });
   if (seen) new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); seen(); } }, { threshold: .55 }).observe(host);
   const run = loop(host, dt => { T += dt; paint(dt); first = false; });
   return { paint, kick: run.kick, get first() { return first; } };

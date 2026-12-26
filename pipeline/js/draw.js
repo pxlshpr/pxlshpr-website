@@ -3,6 +3,7 @@
 // and the logo's cursor, which is always you.
 
 export const PX = { purple: '#C084FC', pink: '#F472B6', orange: '#FB923C', teal: '#2DD4BF', gold: '#FBBF24' };
+export const DEEP = { purple: '#5B3799', pink: '#7E2C63', orange: '#7D4320', teal: '#18585A', gold: '#644B12' }; // to sit under pale words
 export const INK = '#1F1235';
 export const WHITE = '#FFFFFF';
 
@@ -20,6 +21,23 @@ export function readTheme() {
   const c = getComputedStyle(document.documentElement);
   for (const k of Object.keys(theme)) { const v = c.getPropertyValue('--' + k).trim(); if (v) theme[k] = v; }
 }
+
+// The phone says light or dark. An extension that darkens every page changes the page but not what
+// is drawn here, so words would be lost on it: when plain white no longer comes out white, all of it goes dark.
+const night = matchMedia('(prefers-color-scheme: dark)'), white = document.createElement('i'), told = [];
+export const onTheme = fn => told.push(fn);
+let dark = night.matches, shade = false;
+export const shaded = () => shade; // true: something has darkened the page, so its words are pale whatever we asked for
+function look() {
+  const [r = 255, g = 255, b = 255] = (getComputedStyle(white).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+  shade = r + g + b < 384; const now = night.matches || shade;
+  document.documentElement.classList.toggle('dark', now);
+  if (now !== dark) { dark = now; told.forEach(fn => fn()); }
+}
+white.className = 'white'; document.body.append(white); look();
+night.addEventListener('change', look);
+const watch = new MutationObserver(look); watch.observe(document.documentElement, { attributes: true }); watch.observe(document.head, { childList: true });
+for (const s of [.3, 1, 2.5, 6]) setTimeout(look, s * 1000);
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;

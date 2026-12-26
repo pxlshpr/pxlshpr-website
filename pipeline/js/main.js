@@ -1,4 +1,4 @@
-import { readTheme, still, fit, box, cursor, theme, LOGO, PX } from './draw.js';
+import { onTheme, readTheme, still, fit, box, cursor, theme, LOGO, PX } from './draw.js';
 import { createStage } from './stage.js';
 import { createInside } from './cell.js';
 import { initClone } from './clone.js';
@@ -17,7 +17,7 @@ const stage = createStage($('#stage'), { onCell: i => inside.open(i), onNode });
 const inside = createInside($('#inside'), stage);
 const hero = $('.hero'), light = () => hero.classList.add('lit');
 if (still.matches) { stage.settle(); light(); } else stage.open(light); // the click in the opening is what fills in the title
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => requestAnimationFrame(() => { readTheme(); stage.repaint(); mark(); }));
+onTheme(() => { readTheme(); stage.repaint(); mark(); });
 
 // ---- The bar: the logo and one link. It slims down and steps aside while you read on ----
 const bar = $('.bar'), logo = bar.querySelector('canvas');
