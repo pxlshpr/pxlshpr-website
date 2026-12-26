@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How I ship ten tasks at once</title>
+<meta name="description" content="An interactive look at how I run many Claude Code chats at once: a clone for each task, one build ahead, and a ledger for what I find. Take the skills with you.">
+<link rel="canonical" href="https://pxlshpr.app/pipeline">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pxlshpr.app/pipeline">
+<meta property="og:title" content="How I ship ten tasks at once">
+<meta property="og:description" content="Tap a cell and go inside. Every task gets its own Claude chat and its own clone. One more chat runs the line, and all I do is test.">
+<meta property="og:image" content="https://pxlshpr.app/pipeline/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How I ship ten tasks at once, beside the pxlshpr logo with ten pixels that have eyes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F3EFFC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#170C2B" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/pipeline/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/pipeline/touch.png">
+<link rel="preload" href="/pipeline/fonts/handjet.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/pipeline/css/page.css">
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.className = 'js'; setTimeout(() => document.querySelector('.hero').classList.add('lit'), 5000); }</script>
+<script type="module" src="/pipeline/js/main.js"></script>
+</head>
+<body>
+<header class="bar"><a class="home" href="/" aria-label="pxlshpr, home"><canvas aria-hidden="true"></canvas><span>pxlshpr</span></a><a class="get" href="#take">Get the skills</a></header>
+<main>
+<section class="hero" id="top">
+  <div class="intro">
+    <h1>How I ship ten tasks at once</h1>
+    <p class="lead">Each task gets its own Claude chat and its own clone of the project. One more chat runs the line. All I do is test.</p>
+  </div>
+  <noscript><p class="wrap">The drawings need JavaScript. The skills don’t: <a href="/pipeline/skills.zip">download them here</a>.</p></noscript>
+  <div class="stage" id="stage">
+    <canvas role="img" aria-label="A live drawing of the pipeline: six cells work on tasks at the same time, one chat builds them one after another, a phone tests each build, findings go on a ledger, and passes land in main."></canvas>
+    <p class="say" aria-hidden="true"></p>
+    <div class="nodes"></div>
+    <div class="judge" hidden><button type="button" data-v="pass">It works</button><button type="button" data-v="found">Found something</button></div>
+  </div>
+  <div class="controls">
+    <button type="button" id="play">Pause</button>
+    <button type="button" id="fast" aria-pressed="false">Faster</button>
+    <button type="button" id="tester" aria-pressed="false">Let me test</button>
+  </div>
+  <p class="hint">Tap a cell to go inside it. Or jump to a moment:</p>
+  <div class="rail" id="moments">
+    <button type="button" value="audit"><b>It reads every clone</b><span>First it checks each one: how far along it is, whether its chat is still busy, and which ones would clash if they all merged.</span></button>
+    <button type="button" value="ahead"><b>One build ahead</b><span>While I test one build, the next is being made. Never two at once, because my Macs are small, and never two ahead.</span></button>
+    <button type="button" value="pass"><b>A pass merges at once</b><span>I say it works, and that task goes into main there and then. Its clone is deleted and the next one moves up.</span></button>
+    <button type="button" value="find"><b>A finding goes on the ledger</b><span>Something wrong doesn’t stop the line. It’s written down, fixed on the side, and rides along in the next build.</span></button>
+    <button type="button" value="last"><b>The last build has it all</b><span>Every task and every fix together. I try the lot, and it only builds again once I’ve said that’s everything.</span></button>
+    <button type="button" value="full"><b>The chat fills up</b><span>A chat can only hold so much. Before it’s full it writes the run down in a file, and a fresh chat reads it and carries on.</span></button>
+    <button type="button" value="rest"><b>Then a break</b><span>A clean round, and the sprint has shipped. The next one starts in a new chat, whenever I’m ready.</span></button>
+  </div>
+</section>
+
+<section class="sec purple" id="cell">
+  <div class="wrap two">
+    <div class="tell">
+      <h2>Every cell is one command</h2>
+      <p>I type /cw and a task’s number, and leave it to it. It is two commands run back to back, and each one works on its own too.</p>
+      <button type="button" class="big" id="goin">Go inside a cell</button>
+    </div>
+    <div class="join">
+      <button type="button" class="cw" aria-label="/cw is c and /work put together. Play it again"><span>/</span><span class="c">c</span><span>w</span><span class="ork">ork</span></button>
+      <dl class="parts">
+        <div><dt>c 42</dt><dd>Clones the project into a folder of its own, on a branch named 42. A big app takes about five seconds.</dd></div>
+        <div><dt>/work 42</dt><dd>Reads the task, moves it to Doing, sends me a plan, then gets on with it and commits as it goes.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="sec orange" id="clone">
+  <div class="wrap two">
+    <div class="tell">
+      <h2>A clone, not a worktree</h2>
+      <p>Git has its own way to open one project several times: worktrees. I used them until April 2026, then moved to plain clones. I’ve merged more than 1,200 of those since.</p>
+      <p>Switch between the two, then try something.</p>
+      <div class="switch" role="radiogroup" aria-label="Worktrees or clones"><button type="button" role="radio" value="worktrees" aria-checked="true">Worktrees</button><button type="button" role="radio" value="clones" aria-checked="false">Clones</button></div>
+    </div>
+    <div>
+      <div class="play" role="img" aria-label="Three folders, and what each one shares with the others"></div>
+      <div class="picks" aria-label="Try something"><button type="button" value="stash" aria-pressed="false">One stashes its work</button><button type="button" value="branch" aria-pressed="false">Two want main</button><button type="button" value="move" aria-pressed="false">Take one to another Mac</button><button type="button" value="build" aria-pressed="false">Two build at once</button></div>
+      <div class="said" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="wrap fair">
+    <h3>Worktrees are fine too</h3>
+    <p>On one machine, with nothing sharing a build folder, they do the same job, and Claude Code makes them for you. They have one real advantage: delete the folder and its commits are still in the main repository. A clone takes its commits with it, so mine push every commit as they go.</p>
+    <h3>Whichever you use, each copy needs its own</h3>
+    <dl class="stacks">
+      <div><dt>Xcode</dt><dd>Build folder, named after the copy. Packages and the compile cache can be shared, so a new copy doesn’t start cold.</dd></div>
+      <div><dt>Node</dt><dd>node_modules. Install again in each copy. pnpm makes that quick, because it links the same files.</dd></div>
+      <div><dt>Python</dt><dd>Virtual environment. One made in another folder still points there.</dd></div>
+      <div><dt>Docker Compose</dt><dd>Ports. The project is named after its folder, so containers stay apart, but two can’t publish the same port.</dd></div>
+      <div><dt>Rust</dt><dd>Target folder. Two builds in one wait for each other.</dd></div>
+      <div><dt>Anything with secrets</dt><dd>.env file. Git doesn’t carry ignored files, so the clone command copies them over.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="sec gold" id="tasks">
+  <div class="wrap two">
+    <div class="tell">
+      <h2>Bring any task manager</h2>
+      <p>/work needs three things from wherever you keep tasks: read one, move it, close it. They live in one small file, so it works with what you already use.</p>
+      <p>The card moves by itself. I never tidy the board.</p>
+      <div class="cmds"><button type="button">/work 42</button><button type="button">/br</button><button type="button">/merge</button></div>
+    </div>
+    <div>
+      <div class="play" role="img" aria-label="A task board. Card 42 moves from To do to Doing, Testing and Done as the commands run."></div>
+      <div class="picks" aria-label="Task manager"><button type="button" value="github" aria-pressed="true">GitHub Issues</button><button type="button" value="linear" aria-pressed="false">Linear</button><button type="button" value="jira" aria-pressed="false">Jira</button><button type="button" value="notion" aria-pressed="false">Notion</button><button type="button" value="text" aria-pressed="false">A text file</button><button type="button" value="none" aria-pressed="false">Nothing</button></div>
+      <dl class="runs" aria-live="polite"></dl>
+      <p class="note"></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec teal" id="merge">
+  <div class="wrap two">
+    <div class="tell">
+      <h2>/merge, with some judgement</h2>
+      <p>Git is good at joining work, until two tasks change the same lines. Then it stops and waits for you. Claude can read what each task was for, so most of the time it doesn’t need me.</p>
+      <p>Pick a clash.</p>
+      <div class="picks"><button type="button" value="add" aria-pressed="true">Both added a line</button><button type="button" value="number" aria-pressed="false">Both raised a number</button><button type="button" value="differ" aria-pressed="false">They disagree</button></div>
+    </div>
+    <div>
+      <div class="play" role="img" aria-label="Two tasks change the same line of a file. Claude reads both and settles it."></div>
+      <div class="ask" hidden><button type="button"></button><button type="button"></button></div>
+      <p class="said" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="wrap after">
+    <div>
+      <h3>Then it tidies up</h3>
+      <ul class="ticks"><li>Pushes main</li><li>Moves the task to Done</li><li>Deletes the clone and its build files</li><li>Deletes the branch on GitHub, and checks it’s gone</li><li>Tells me the chat can be closed</li></ul>
+    </div>
+    <div>
+      <h3>The pipeline runs the same one</h3>
+      <p>When I say a build works, the chat in the middle runs /merge on that clone, one after another. At the start of the run it has already tried every merge on the side, so a clash is never a surprise.</p>
+    </div>
+  </div>
+  <div class="wrap"><h3>Things it has learned the hard way</h3></div>
+  <ul class="rail notes">
+    <li><b>Main has unsaved changes</b><span>It stops. Whatever I was in the middle of is never swept into someone’s merge.</span></li>
+    <li><b>Two merges at once</b><span>One goes, one waits. If a chat dies holding the turn, the turn runs out and passes on.</span></li>
+    <li><b>A branch called 2385</b><span>Git can take that for the start of a commit’s name. So it always asks for the branch by its full name.</span></li>
+    <li><b>An ignored file in the way</b><span>It copies ignored files back to the main folder, but never on top of one that git tracks.</span></li>
+    <li><b>Branches piling up</b><span>For a while they were only deleted on my Mac. Dozens were still on GitHub before I noticed.</span></li>
+    <li><b>28 GB of leftovers</b><span>Build files outlived their clones. Now they go at the same time.</span></li>
+  </ul>
+</section>
+
+<section class="sec pink" id="builds">
+  <div class="wrap two">
+    <div class="tell">
+      <h2>Three characters, ten steps</h2>
+      <p>/b builds. /r puts the last build on the phone again. /br does both. Whichever I type, it works out the rest, from the queue to the phone in my hand.</p>
+      <p>The cache is what makes it quick. Code that any clone has built before takes 31 seconds, not three minutes.</p>
+    </div>
+    <div>
+      <div class="switch" role="radiogroup" aria-label="Command"><button type="button" role="radio" value="b" aria-checked="false">/b</button><button type="button" role="radio" value="r" aria-checked="false">/r</button><button type="button" role="radio" value="br" aria-checked="true">/br</button></div>
+      <div class="printer"><div class="slip"></div></div>
+      <h3>Now make it harder</h3>
+      <div class="picks"><button type="button" value="busy" aria-pressed="false">Another build is running</button><button type="button" value="asleep" aria-pressed="false">The build Mac is asleep</button><button type="button" value="full" aria-pressed="false">Its disk is full</button><button type="button" value="cache" aria-pressed="false">The cache breaks</button><button type="button" value="moved" aria-pressed="false">Main has moved on</button><button type="button" value="late" aria-pressed="false">I send one more message</button><button type="button" value="out" aria-pressed="false">I’m not at home</button><button type="button" value="none" aria-pressed="false">No code changed</button></div>
+      <p class="said why" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec plain" id="time">
+  <div class="wrap two">
+    <div class="tell">
+      <h2>What it saves</h2>
+      <p>A simple sum, not a measurement: I test while it builds, so I only wait for the first one. Put your own numbers in.</p>
+      <div class="sliders">
+        <label>Tasks <output></output><input type="range" name="t" min="2" max="10" value="5"></label>
+        <label>Minutes to build one <output></output><input type="range" name="b" min="1" max="25" value="10"></label>
+        <label>Minutes to test one <output></output><input type="range" name="x" min="1" max="25" value="10"></label>
+        <label>Fixes along the way <output></output><input type="range" name="f" min="0" max="10" value="4"></label>
+      </div>
+    </div>
+    <div><div class="play" role="img" aria-label="Two timelines, drawn to the same scale"></div><p class="verdict" aria-live="polite"></p><p class="count">What I can count: since November 2026 the line has run nine times. That was 61 tasks, 39 builds, and 115 findings that rode along in them.</p></div>
+  </div>
+</section>
+
+<section class="sec plain" id="take">
+  <div class="wrap two">
+    <div class="tell">
+      <h2>Take it with you</h2>
+      <p>The eight skills behind all this, rewritten so they work without my setup. Any git project will do. The first time, they ask how yours is built and where its tasks are kept, and write it down.</p>
+    </div>
+    <div>
+      <div class="switch" role="radiogroup" aria-label="How to get them"><button type="button" role="radio" value="term" aria-checked="true">Terminal</button><button type="button" role="radio" value="ask" aria-checked="false">Ask Claude</button><button type="button" role="radio" value="files" aria-checked="false">Files</button></div>
+      <div class="slab"><pre>mkdir -p ~/.claude/skills &amp;&amp; curl -fsSL https://pxlshpr.app/pipeline/skills.tgz | tar -xzkf - -C ~/.claude/skills</pre><button type="button" class="act copy">Copy</button><a class="act all" href="/pipeline/skills.zip" download="skills.zip" hidden>Download all eight</a><button type="button" class="act msg" hidden>Copy them as one message</button></div>
+      <p class="said" aria-live="polite">It unpacks eight folders of text files, and never replaces a skill you already have. Nothing runs until you type a command.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <h3>Then, your first task</h3>
+    <ol class="first">
+      <li><b>/cw 42</b><span>In Claude Code, inside your project. No task manager? Say it in words: <code>/cw make the login button bigger</code></span></li>
+      <li><b>/br</b><span>Once it says the work is ready. It builds, and you get something to try.</span></li>
+      <li><b>/merge</b><span>When you’re happy with it. Then that chat is finished.</span></li>
+      <li><b>/pipeline</b><span>When you have a few of those going at once. Type it in a new chat, in the project’s main folder.</span></li>
+    </ol>
+  </div>
+  <div class="wrap">
+    <h3>Read them before you run them</h3>
+    <p>They make folders next to your project and push branches to your remote, and /merge pushes to main. Here is every word of them.</p>
+    <div class="picks names" aria-label="Skill"><button type="button" value="cw" aria-pressed="true">/cw</button><button type="button" value="work" aria-pressed="false">/work</button><button type="button" value="b" aria-pressed="false">/b</button><button type="button" value="r" aria-pressed="false">/r</button><button type="button" value="br" aria-pressed="false">/br</button><button type="button" value="merge" aria-pressed="false">/merge</button><button type="button" value="abandon" aria-pressed="false">/abandon</button><button type="button" value="pipeline" aria-pressed="false">/pipeline</button></div>
+    <p class="about">Makes a clone for one task, and starts on it.</p>
+    <div class="sheet"><div class="tabs" hidden></div><pre class="src" tabindex="0"></pre></div>
+    <div class="acts"><button type="button" class="more" hidden></button><button type="button" class="copy2">Copy</button><a class="save" href="/pipeline/skills/cw/SKILL.md" download>Download</a></div>
+  </div>
+</section>
+</main>
+<footer class="end">
+  <div class="home10" aria-hidden="true"></div>
+  <a href="/"><b>pxlshpr</b><span>See what else I make</span></a>
+</footer>
+<dialog class="inside" id="inside" aria-labelledby="in-name">
+  <canvas aria-hidden="true"></canvas>
+  <div class="tab"><p id="in-name"><b class="num"></b><span class="name"></span></p><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+  <div class="track" tabindex="0">
+    <section class="stop"><div class="words"><h3>It reads the task</h3><p>I type one line with the task’s number. The chat opens that task in my task manager, reads all of it, pictures too, and moves it to Doing.</p></div></section>
+    <section class="stop"><div class="words"><h3>It makes its own clone</h3><p>A full copy of the project in its own folder, on its own branch. It takes seconds, because git shares the old history on disk instead of copying it.</p><code data-id="git clone --local app app-#">git clone --local app app-42</code></div></section>
+    <section class="stop"><div class="words"><h3>It tells me the plan</h3><p>Once it has read enough, it sends me what it will do and what it decided. Then it carries on. I only step in when it has got me wrong.</p></div></section>
+    <section class="stop"><div class="words"><h3>It does the work</h3><p>It commits as it goes and pushes every commit to GitHub. I can read the branch on my phone, or build it on another Mac.</p></div></section>
+    <section class="stop"><div class="words"><h3>It waits for a build</h3><p>One word, /br, puts it in the queue. When its turn comes, the app is built and lands on my phone. In a pipeline run, the chat in the middle does this for every cell.</p></div></section>
+    <section class="stop"><div class="words"><h3>I try it</h3><p>The automated tests run on their own. My part is to use the thing. If it’s right I say so, and if it isn’t I say what’s wrong.</p></div></section>
+    <section class="stop"><div class="words"><h3>It merges and tidies up</h3><p>/merge puts the work into main, closes the task and deletes the clone. Nothing is left lying around.</p><button type="button" class="go" data-shut>Back to the line</button></div></section>
+  </div>
+  <nav class="walk" aria-label="Steps"></nav>
+</dialog>
+</body>
+</html>
