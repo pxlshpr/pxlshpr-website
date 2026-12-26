@@ -824,6 +824,84 @@
             -webkit-text-fill-color: currentColor;
         }
 
+        /* Flick Card: as wide as the two above it, with its film strip instead of an icon */
+        .app-card.flick {
+            --card-accent: #38bdf8;
+            background: linear-gradient(145deg, rgba(56, 189, 248, 0.14), rgba(139, 92, 246, 0.12));
+            box-shadow: 0 8px 32px rgba(56, 189, 248, 0.16);
+            grid-column: 1 / -1;
+            min-height: 0;
+        }
+
+        .app-card.flick:hover {
+            box-shadow: 0 16px 48px rgba(56, 189, 248, 0.3);
+        }
+
+        .flick-strip {
+            display: block;
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            margin-bottom: 16px;
+        }
+
+        .flick .app-name {
+            background: linear-gradient(135deg, #38bdf8, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .flick .app-tagline span {
+            display: inline-block; /* breaks between the sentences first */
+        }
+
+        .flick .app-cta {
+            background: rgba(56, 189, 248, 0.16);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            margin-top: 22px;
+        }
+
+        .flick:hover .app-cta {
+            background: rgba(56, 189, 248, 0.32);
+            border-color: #38bdf8;
+        }
+
+        @media (prefers-color-scheme: light) {
+            .app-card.flick {
+                background: linear-gradient(145deg, rgba(2, 132, 199, 0.08), rgba(124, 58, 237, 0.06));
+                box-shadow: 0 8px 32px rgba(2, 132, 199, 0.12);
+            }
+
+            .app-card.flick:hover {
+                box-shadow: 0 16px 48px rgba(2, 132, 199, 0.22);
+            }
+
+            .flick .app-name {
+                background: linear-gradient(135deg, #0284c7, #7c3aed);
+                -webkit-background-clip: text;
+                background-clip: text;
+            }
+
+            .flick .app-cta {
+                background: rgba(2, 132, 199, 0.1);
+                color: #0369a1;
+                border-color: rgba(2, 132, 199, 0.25);
+            }
+
+            .flick:hover .app-cta {
+                background: rgba(2, 132, 199, 0.18);
+                border-color: #0284c7;
+            }
+        }
+
+        .darkened .flick .app-name {
+            background: none;
+            color: #0369a1;
+            -webkit-text-fill-color: currentColor;
+        }
+
         /* Footer */
         .footer {
             margin-top: 60px;
@@ -913,6 +991,13 @@
                     <h3 class="app-name">Chunes</h3>
                     <p class="app-tagline">Tag your music, create mixes, drop markers</p>
                     <span class="app-cta">Explore &rarr;</span>
+                </a>
+
+                <a href="/flick" class="app-card flick">
+                    <img src="flick-strip.svg" alt="" class="flick-strip" width="440" height="104">
+                    <h3 class="app-name">Flick</h3>
+                    <p class="app-tagline"><span>A web player for short videos.</span> <span>Drag the strip and the picture follows.</span></p>
+                    <span class="app-cta">Try it &rarr;</span>
                 </a>
             </div>
         </section>
