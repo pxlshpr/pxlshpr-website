@@ -824,6 +824,71 @@
             -webkit-text-fill-color: currentColor;
         }
 
+        /* Open Source: what others can use too, a wide card for each */
+        .open-section {
+            margin-top: 48px;
+            animation-delay: 1s;
+        }
+
+        .open-lead {
+            max-width: 30em;
+            margin: -16px auto 24px;
+            text-align: center;
+            text-wrap: balance;
+            color: var(--text-secondary);
+        }
+
+        .open-line {
+            display: block;
+            max-width: 100%;
+            margin-top: 18px;
+            padding: 10px 14px;
+            overflow-x: auto;
+            border-radius: 12px;
+            background: rgba(12, 10, 15, 0.55);
+            color: #f4f0f8;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 0.86rem;
+            white-space: nowrap;
+        }
+
+        .open-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .open-links .app-cta {
+            position: relative;
+            z-index: 1;
+            margin-top: 0;
+            text-decoration: none;
+        }
+
+        .open-links .app-cta:first-child {
+            position: static;
+        }
+
+        .open-links .app-cta:first-child::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+        }
+
+        .open-links .app-cta:focus-visible {
+            outline: 3px solid var(--card-accent);
+            outline-offset: 3px;
+        }
+
+        @media (prefers-color-scheme: light) {
+            .open-line {
+                background: #17131e;
+            }
+        }
+
         /* Flick Card: as wide as the two above it, with its film strip instead of an icon */
         .app-card.flick {
             --card-accent: #38bdf8;
@@ -992,13 +1057,22 @@
                     <p class="app-tagline">Tag your music, create mixes, drop markers</p>
                     <span class="app-cta">Explore &rarr;</span>
                 </a>
+            </div>
+        </section>
 
-                <a href="/flick" class="app-card flick">
+        <!-- What I share: a card like Flick's for each. Its first link covers the whole card -->
+        <section class="apps-section open-section">
+            <h2 class="apps-title">Open Source</h2>
+            <p class="open-lead">Things I built for my own apps and sites, free for yours. Pull requests are welcome.</p>
+
+            <div class="apps-grid">
+                <div class="app-card flick">
                     <img src="flick-strip.svg" alt="" class="flick-strip" width="440" height="104">
                     <h3 class="app-name">Flick</h3>
-                    <p class="app-tagline"><span>A web player for short videos.</span> <span>Drag the strip and the picture follows.</span></p>
-                    <span class="app-cta">Try it &rarr;</span>
-                </a>
+                    <p class="app-tagline"><span>A web player for short videos.</span> <span>Starts at once, jumps at once.</span></p>
+                    <code class="open-line">&lt;flick-video src="film.mp4"&gt;</code>
+                    <p class="open-links"><a href="/flick/developers" class="app-cta">How it works</a> <a href="/flick" class="app-cta">Demo</a> <a href="https://github.com/pxlshpr/Flick" class="app-cta">GitHub</a></p>
+                </div>
             </div>
         </section>
 

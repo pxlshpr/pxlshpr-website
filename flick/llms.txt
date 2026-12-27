@@ -1,0 +1,109 @@
+# Flick
+
+> A web player for short videos (5 to 60 seconds, tall ones first). One custom element, `<flick-video>`, in one JavaScript file with no dependencies and no build step. It starts at once, jumps at once, and is moved with a strip of little pictures from the film. MIT. Source: https://github.com/pxlshpr/Flick
+
+This page is written for coding assistants. It is enough to put Flick into a project; the links at the end have more.
+
+## The shortest way
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/gh/pxlshpr/Flick@1/flick.min.js"></script>
+<flick-video src="film.mp4"></flick-video>
+```
+
+Any video file a browser can play will do. The player is as wide as its container and never higher than the window. Load the script once per page; there can be any number of players.
+
+## With a bundler
+
+```sh
+npm install github:pxlshpr/Flick
+```
+
+The package is called `flick-video`. It isn't in the npm registry: install it from GitHub as above.
+
+```js
+import 'flick-video'; // defines <flick-video>
+```
+
+React 18+ and Next.js (also in server components; no 'use client' needed):
+
+```jsx
+import { Flick } from 'flick-video/react';
+
+<Flick src="/film/" moments={[{ at: 14, label: 'the candles' }]} onEnded={() => {}} />
+```
+
+A `ref` on `<Flick>` is the element. Handlers (`onPlay`, `onEnded`, `onState`, …) need a client component, as always in Next.js.
+
+Vue: `vue({ template: { compilerOptions: { isCustomElement: tag => tag === 'flick-video' } } })`. Angular: `CUSTOM_ELEMENTS_SCHEMA`. Svelte, Solid, Astro, Preact: nothing to set.
+
+## Make it fast: turn the file into a folder
+
+`src="film.mp4"` plays at the speed of the browser's own loading. For an instant start and instant jumps, convert each film once (needs ffmpeg and Node 18+):
+
+```sh
+npx github:pxlshpr/Flick film.mp4 --out public        # makes public/film/
+npx github:pxlshpr/Flick videos/ --out public/films   # a whole folder; only what is new or changed
+```
+
+```html
+<flick-video src="/film/"></flick-video>
+```
+
+The trailing slash matters: an address that ends in `/` (or `.json`) is a folder, anything else is a file. Commit or upload the whole folder. In a script: `import { make } from 'flick-video/make'; await make('film.mp4', 'public/film')`.
+
+## Attributes
+
+- `src`: a folder made by `flick` (ends in `/`), or a video file
+- `moments`: places in the film that get a mark on the strip and a button: `"0:14 the candles | 0:21-0:24 a kiss"`, or JSON `[{ "at": 14, "label": "the candles" }]`
+- `start`: where it begins: seconds, `"0:14"`, or the label of a moment
+- `poster`, `width`, `height`: as on `<video>`; not needed with a folder
+- `autoplay`: plays when it is in view, without sound, with a "Tap for sound" button. One at a time
+- `loop`, `muted`: as on `<video>`
+- `fill`: takes the size of its container, which then needs a height
+- `preload`: `auto` (default: the first second, when near the screen), `metadata`, `none`
+- `label`: name for screen readers
+
+## From a script
+
+```js
+const player = document.querySelector('flick-video');
+player.play();             // or play(13), from a second. Returns a promise
+player.pause();
+player.go('the candles');  // to a moment
+player.jump(20);           // to a second
+player.stop();             // back to how it was before it played
+player.ahead();            // fetch its beginning before it is needed
+player.currentTime; player.duration; player.paused; player.ended; player.muted;
+player.state;              // rest, play, pause, wait, drag, end or trouble
+```
+
+Events: `play`, `playing`, `pause`, `waiting`, `seeked`, `timeupdate`, `ended`, `error`, `loadedmetadata` as on `<video>`, and `flick-state` `{ state, at }`, `flick-moment` `{ moment }`, `flick-here` `{ here }` (0 to 1), `flick-end`, `flick-note` in `event.detail`.
+
+## Looks
+
+CSS variables on the element or around it: `--flick-accent`, `--flick-on-accent`, `--flick-ground`, `--flick-ink`, `--flick-soft`, `--flick-line`, `--flick-empty`, `--flick-radius`, `--flick-gap`, `--flick-gutter`, `--flick-strip-height`, `--flick-strip-width`, `--flick-max-height`, `--flick-font`, `--flick-moment-font`. Colours follow the page's `color-scheme`. Parts: `flick-video::part(moments)`, `frame`, `big`, `bar`, `toggle`, `strip`, `moment` and others.
+
+Other words or another language: `Object.assign(FlickVideo.words, { play: 'Abspielen' })`, with `import { FlickVideo } from 'flick-video'`.
+
+## Good to know
+
+- The first `play()` on a page has to be called inside a tap or click handler, before any `await`. Browsers refuse sound otherwise.
+- Don't add `controls`, don't put a `<source>` inside, and don't look for the `<video>`: there is one, shared by all players on the page, in a shadow root.
+- Don't lay anything over the strip. On the picture Flick takes taps only, so swipes and pinches are the page's.
+- A server has to answer `Range` requests for ordinary files (every real one does; `python3 -m http.server` doesn't). Folders need nothing.
+- Films from another origin: `Access-Control-Allow-Origin` on every file of the folder.
+- Content-Security-Policy: `media-src 'self' blob:`, and `connect-src` for where the folder lies.
+- `*.m4s` can be cached for good, everything else in a folder should be asked for again.
+- It has no captions yet, one quality, and isn't meant for hours of film or live video.
+- To keep the layout still before the script has loaded: `flick-video:not(:defined) { display: block; aspect-ratio: 9 / 16 }`.
+
+## More
+
+- [Reference](https://github.com/pxlshpr/Flick/blob/main/docs/REFERENCE.md): every attribute, method, event, variable and part
+- [Types](https://github.com/pxlshpr/Flick/blob/main/flick.d.ts)
+- [How it works](https://github.com/pxlshpr/Flick/blob/main/docs/HOW-IT-WORKS.md)
+- [The format of a folder](https://github.com/pxlshpr/Flick/blob/main/docs/FORMAT.md)
+- [Hosting](https://github.com/pxlshpr/Flick/blob/main/docs/HOSTING.md)
+- [Examples](https://github.com/pxlshpr/Flick/tree/main/examples)
+- [Demo](https://pxlshpr.app/flick)
