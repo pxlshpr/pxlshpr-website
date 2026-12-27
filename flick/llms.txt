@@ -19,7 +19,7 @@ Any video file a browser can play will do. The player is as wide as its containe
 npm install github:pxlshpr/Flick
 ```
 
-The package is called `flick-video`. It isn't in the npm registry: install it from GitHub as above.
+The package is called `flick-video`. It isn't in the npm registry: install it from GitHub as above. The lock file pins the commit; `github:pxlshpr/Flick#v1.0.0` pins a version.
 
 ```js
 import 'flick-video'; // defines <flick-video>
@@ -50,7 +50,7 @@ npx github:pxlshpr/Flick videos/ --out public/films   # a whole folder; only wha
 <flick-video src="/film/"></flick-video>
 ```
 
-The trailing slash matters: an address that ends in `/` (or `.json`) is a folder, anything else is a file. Commit or upload the whole folder. In a script: `import { make } from 'flick-video/make'; await make('film.mp4', 'public/film')`.
+The trailing slash matters: an address that ends in `/` (or `.json`) is a folder, anything else is a file. Commit or upload the whole folder, `plain.mp4` too: it is for browsers that can't take pieces. In a script: `import { make } from 'flick-video/make'; await make('film.mp4', 'public/film')`.
 
 ## Attributes
 
