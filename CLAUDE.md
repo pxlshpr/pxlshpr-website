@@ -16,7 +16,8 @@ commit message (a pre-push hook looks for private words; if it is missing in a c
   - `brand`: `names` that were tried (`picked: true` on the one), `colours`, `pictures`. `links.store`, `links.testflight` with
     `testing.open: true` when anyone can join.
 - **The record** (`make/record.py`) runs every 5 minutes on my Mac and writes JSON to the branch `live`; the pages read it from
-  there, so no deploy is needed. It says only which app, when, and what kind of work. The line for each day is written once a night.
+  there, so no deploy is needed. It says only which app, when, and what kind of work. The line for each day is written once a night,
+  and a story for each month (`stories.json`, shown by `src/js/stories.js`) once the month is over. `src/js/slide.js` is the slider through the days.
 - **`/idea`** posts to `api/idea.mjs`, which keeps an idea in a private store until my Mac collects it. At most 20 a day.
 - **The game** is `src/js/game.js`, opened by the bug or the ship at the foot of a page, or by typing "bug".
 - `/flick` is made by the Flick repo and `/pipeline`'s skills by theirs: change them there, then deploy from here.

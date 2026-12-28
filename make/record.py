@@ -19,6 +19,7 @@ KIT = HOME + '/Library/Application Support/Kit/server'
 OLD = os.environ.get('RECORD_OLD', HOME + '/.local/share/pxlshpr-site/record/old')
 STATE = os.environ.get('RECORD_STATE', HOME + '/.local/share/pxlshpr-site/record/state.json')
 WORDS = os.environ.get('RECORD_WORDS', HOME + '/.local/share/pxlshpr-site/words')
+STORIES = os.path.join(os.path.dirname(WORDS), 'stories/all.txt')
 
 # The apps the site lists. The first folder is the repo as it is now, `old` what it was before.
 APPS = {
@@ -242,6 +243,11 @@ def write(out, folder):
                 x = re.match(r'(\d\d)(\d\d)~? (.+)', l)
                 if x and re.fullmatch(r'\d{4}\.txt', y):
                     said[y[:4]][f'{y[:4]}-{x[1]}-{x[2]}'][app] = x[3].strip()
+    try: # a story for each month that is over: "2021-09 | Title", then its words on the next line, maybe " | /picture.webp"
+        L = [l.strip() for l in open(STORIES) if l.strip()]
+        put('stories.json', {h[:7]: [h[10:]] + b.split(' | ') for h, b in zip(L[::2], L[1::2])})
+    except OSError:
+        pass
     for y, v in said.items():
         put(f'words-{y}.json', dict(sorted(v.items())))
     for d, v in out.items():

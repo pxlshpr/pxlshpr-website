@@ -173,10 +173,11 @@ ${bar('/#apps-list', 'All apps', true)}
   <div class="years" id="years" tabindex="0" aria-label="Days of work, by year"></div>
   <div class="wrap"><div class="legend" id="legend"></div><div class="slide" id="slide" hidden></div><div class="day" id="day" hidden></div><p class="soft" id="fresh" style="margin-top:14px;font-size:15px"></p></div>
 </section>
-<section class="sec"><div class="wrap"><h2>In numbers</h2><div class="tally" id="tally"></div></div></section>
+<section class="sec" id="stories" hidden><div class="wrap"><h2>Month by month</h2><p>What each month was about, told from its days. Tap a title to see them.</p></div></section>
+<section class="sec hue c-teal"><div class="wrap"><h2>In numbers</h2><div class="tally" id="tally"></div></div></section>
 <section class="sec hue c-gold"><div class="wrap"><h2>How it keeps itself</h2>
   <p>A small script looks every five minutes at when code was saved and when my chats with Claude were running. It writes down three things: which app, from when to when, and what kind of work.</p>
-  <p>Each night, Claude reads what was saved that day and writes one line for each app. It went back over every day since 2020 once, too. Today has only the kind of work until then.</p>
+  <p>Each night, Claude reads what was saved that day and writes one line for each app. It went back over every day since 2020 once, too. Today has only the kind of work until then. When a month is over, it turns the month’s lines into a short story.</p>
   <p>A bar is work going on, by me or by the chats I run. A dark dot in it is a moment I said something. Days before November 2026 only know when code was saved, so they have no dots.</p>
   <p>Anything that isn’t on this site shows up as “other things”, and stays there.</p></div></section>
 ${end}` }));
