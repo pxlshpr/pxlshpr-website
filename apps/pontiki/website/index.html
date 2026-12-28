@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pontiki: guided exercises. Say it. Do it. It counts.</title>
+<meta name="description" content="Pontiki watches you exercise through your iPhone’s camera, counts every rep and times every hold. Then make your own: say how it goes, or show it once.">
+<meta property="og:title" content="Pontiki: Guided Exercises">
+<meta property="og:description" content="Say it. Do it. It counts.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#FFCE32">
+<link rel="icon" href="/pontiki/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/pontiki/fonts/BagelFatOne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/pontiki/site.css">
+<link rel="modulepreload" href="/pontiki/figure.js">
+<link rel="preload" href="/pontiki/figures/squat.json" as="fetch" crossorigin>
+<script>
+  // What moves with the page is laid out for that from the first moment, or not at all.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) document.documentElement.classList.add('moves');
+</script>
+</head>
+<body>
+<a class="skip" href="#make">Skip to making your own</a>
+
+<main>
+<section class="rep" id="rep" aria-labelledby="title">
+  <div class="stage">
+    <header class="top">
+      <img class="word" src="/pontiki/wordmark.svg" alt="Pontiki" width="122" height="38">
+      <p class="soon">Coming to the App Store</p>
+    </header>
+    <p class="count" aria-hidden="true">0</p>
+    <div class="slot" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="says">
+      <div class="say on">
+        <h1 id="title">There’s a mouse asleep in every muscle.</h1>
+        <p class="lead">Do a rep and wake one.</p>
+        <p class="how">Scroll down. That’s a rep.</p>
+      </div>
+      <div class="say">
+        <h2>It watches you.</h2>
+        <p class="lead">Prop your iPhone up, stand back and start. Pontiki follows you through the camera, and tells you what to do next.</p>
+      </div>
+      <div class="say">
+        <h2>It counts every rep.</h2>
+        <p class="lead">One counts once it’s done the way you set it up. You hear it from across the room.</p>
+      </div>
+      <div class="say">
+        <h2>Opa!</h2>
+        <p class="lead">Hooray, in Greek. That’s a set of three, and he’s wide awake.</p>
+      </div>
+    </div>
+    <p class="siga" aria-hidden="true"><b>Siga, siga.</b> Slowly, slowly.</p>
+  </div>
+</section>
+
+<section class="watch" id="watch" aria-labelledby="watch-title">
+  <div class="inside">
+    <div class="live" aria-hidden="true">
+      <canvas></canvas>
+      <div class="panel"><div><p class="words">Looking for you.</p><p class="note"></p></div><div class="ring"><canvas></canvas><b>0</b></div></div>
+    </div>
+    <div class="text">
+      <h2 id="watch-title">And it times every hold.</h2>
+      <p>You see yourself with lines over your joints, green when you’re in the movement. The words and the number are big enough to read from where you stand.</p>
+      <p>If it can’t see you well enough, it says so.</p>
+      <p class="aside">This is the app itself, following a made-up person. What it says and counts here is what it said and counted.</p>
+    </div>
+  </div>
+</section>
+
+<section class="make" id="make" aria-labelledby="make-title">
+  <div class="stage">
+    <div class="slot" aria-hidden="true"></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="text">
+      <h2 id="make-title">Then make your own.</h2>
+      <p class="sentence" aria-label="Lift my arm out to the side, as high as it goes, and let it down again."><span aria-hidden="true"></span></p>
+      <div class="change">
+        <p>Not quite? Say so.</p>
+        <div class="chips" role="group" aria-label="Change the exercise">
+          <button type="button" aria-pressed="false" data-change="slower">Slower</button>
+          <button type="button" aria-pressed="false" data-change="1">Stop at 90°</button>
+          <button type="button" aria-pressed="false" data-change="2">Hold it for three</button>
+          <button type="button" aria-pressed="false" data-change="4">Both arms</button>
+        </div>
+        <p class="aside">These four are ready-made. In the app you say it your own way: type it, or just talk.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="show" aria-labelledby="show-title">
+  <div class="inside">
+    <div class="strip" aria-hidden="true"><canvas></canvas></div>
+    <div class="text">
+      <h2 id="show-title">Or show it.</h2>
+      <p>Do it a few times in front of the camera, or bring a video. Pontiki works out what moves, how far, and what has to stay still. A figure acts it out, so you can see what it understood.</p>
+      <p>Then you try it, and tell it what it got wrong.</p>
+      </div>
+  </div>
+</section>
+
+<section class="troupe" aria-labelledby="troupe-title">
+  <div class="inside">
+    <h2 id="troupe-title">Each of these began as a sentence.</h2>
+    <p class="lead">The words are what we typed. The figures do what the app made of them.</p>
+  </div>
+  <ul class="line" tabindex="0" aria-label="Exercises made from a sentence">
+    <li data-clip="chair" data-around="-38"><canvas aria-hidden="true"></canvas><p>Stand up from a chair without using my hands, and sit down again.</p></li>
+    <li data-clip="head" data-around="8"><canvas aria-hidden="true"></canvas><p>Turn my head slowly to each side and hold it for three seconds.</p></li>
+    <li data-clip="knee" data-around="-58"><canvas aria-hidden="true"></canvas><p>Standing up, lift one knee as high as my hip and put it down again.</p></li>
+    <li data-clip="stir" data-around="-30" data-above="26"><canvas aria-hidden="true"></canvas><p>Stir a big pot in front of me with my right hand, ten times round.</p></li>
+    <li data-clip="kick" data-around="-60"><canvas aria-hidden="true"></canvas><p>Sit on a chair, straighten one knee until the leg is out in front, and hold it for five seconds.</p></li>
+    <li data-clip="side" data-around="0"><canvas aria-hidden="true"></canvas><p>Stand up and lean my upper body to one side, then to the other.</p></li>
+    <li data-clip="overhead" data-around="-24"><canvas aria-hidden="true"></canvas><p>Raise both arms in front of me until they are over my head, then lower them slowly.</p></li>
+    <li data-clip="legback" data-around="0"><canvas aria-hidden="true"></canvas><p>Stand up and lift one leg out to the side, keep it straight, and bring it back.</p></li>
+    <li data-clip="curl" data-around="-62"><canvas aria-hidden="true"></canvas><p>Bend my elbow all the way with my palm up, and straighten it slowly.</p></li>
+  </ul>
+  <div class="inside"><p class="few">It comes with a few exercises. The rest are yours to make. Do them one by one, or put them together in a routine.</p></div>
+</section>
+
+<section class="share" aria-labelledby="share-title">
+  <div class="inside">
+    <div class="text">
+      <h2 id="share-title">Your physio can send you one.</h2>
+      <p>Your physio or trainer makes an exercise and sends it to you. You do it at home, guided. After each session you choose what they see, and you can take it back.</p>
+      <p>It’s locked on your phone before it leaves, so only they can open it. You pay nothing for this.</p>
+    </div>
+    <fieldset class="sees">
+      <legend>What they see</legend>
+      <div class="picks">
+        <label><input type="radio" name="sees" value="nothing"><span>Nothing</span></label>
+        <label><input type="radio" name="sees" value="numbers" checked><span>The numbers</span></label>
+        <label><input type="radio" name="sees" value="lines"><span>The lines</span></label>
+        <label><input type="radio" name="sees" value="video"><span>The whole video</span></label>
+      </div>
+      <div class="seen" data-sees="numbers">
+        <canvas aria-hidden="true"></canvas>
+        <p class="none">Nothing was sent. They only know what you tell them.</p>
+        <dl>
+          <div><dt>Counted</dt><dd>10 of 10</dd></div>
+          <div><dt>Knee</dt><dd>92°, asked for 75° or more</dd></div>
+          <div><dt>Took</dt><dd>1 min 40 s</dd></div>
+        </dl>
+      </div>
+    </fieldset>
+  </div>
+  <div class="inside guide">
+    <h2>Do you guide people? Say exactly what you mean.</h2>
+    <div class="text">
+      <p>Stop looking for the closest match. Describe the exercise, or do it yourself in front of the camera, and send it to the person it’s for.</p>
+      <p>See how each session went, and watch what they share with the lines, angles and targets on or off. Ask for a video when you need one. They choose whether to send it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="plain" aria-labelledby="stay-title">
+  <div class="inside">
+    <div>
+      <h2 id="stay-title">The picture stays on your phone.</h2>
+      <p>What the camera sees is read there and nowhere else. Your videos, and how you moved, stay on it unless you share them. Your exercises and results do too, unless you sign in to have them on all your phones, and then they’re locked so that only your phones can open them.</p>
+    </div>
+    <div>
+      <h2>Free, and two plans.</h2>
+      <dl class="plans">
+        <div><dt>Free</dt><dd>Being guided, your results, everything a professional sends you, and three exercises of your own.</dd></div>
+        <div><dt>Personal</dt><dd>As many exercises of your own as you like.</dd></div>
+        <div><dt>Professional</dt><dd>Clients as well.</dd></div>
+      </dl>
+      <p class="aside">Two weeks free, then by the month or the year until you cancel. The price is shown before you pay.</p>
+    </div>
+  </div>
+</section>
+
+<section class="care" aria-labelledby="care-title">
+  <div class="inside">
+    <h2 id="care-title">A tool, not a physio. Ask yours first.</h2>
+    <div class="text">
+      <p>Pontiki watches, counts and times. It isn’t a medical device, it doesn’t give medical advice, and it doesn’t choose exercises for you. The camera can be some degrees off.</p>
+      <p>Check with your own physio, doctor or surgeon that an exercise is right for you and that you’re doing it right, above all when you’re getting over an injury or an operation. Stop if it hurts.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="inside">
+    <p>Pontiki, for iPhone. Coming to the App Store.</p>
+    <nav aria-label="More"><a href="https://pontiki.vercel.app/support">Help</a><a href="https://pontiki.vercel.app/privacy">Privacy</a><a href="https://pontiki.vercel.app/terms">Terms</a></nav>
+  </div>
+</footer>
+<script type="module" src="/pontiki/site.js"></script>
+</body>
+</html>

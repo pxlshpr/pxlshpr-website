@@ -15,6 +15,8 @@ commit message (a pre-push hook looks for private words; if it is missing in a c
   - `versus`: pictures of then and now with a line to pull across (`pairs`, each with one `now` and one or more `then`, all of one shape).
   - `brand`: `names` that were tried (`picked: true` on the one), `colours`, `pictures`. `links.store`, `links.testflight` with
     `testing.open: true` when anyone can join.
+- **An app's own website here:** `apps/<id>/website/` goes up as it is at `/<id>`, and the app's page moves to `/<id>/journey`.
+  Pontiki's is made in its own repo: change it there, copy the finished files over. It asks search engines to stay away until it has a domain.
 - **The record** (`make/record.py`) runs every 5 minutes on my Mac and writes JSON to the branch `live`; the pages read it from
   there, so no deploy is needed. It says only which app, when, and what kind of work. The line for each day is written once a night,
   and a story for each month (`stories.json`, shown by `src/js/stories.js`) once the month is over. `src/js/slide.js` is the slider through the days.

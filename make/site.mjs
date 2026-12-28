@@ -11,6 +11,7 @@ const bad = m => { console.error('✗ ' + m); process.exit(1); };
 const apps = fs.readdirSync(root + '/apps').filter(n => has(`apps/${n}/app.json`)).map(id => {
   try { return { id, ...JSON.parse(read(`apps/${id}/app.json`)) }; } catch (e) { bad(`apps/${id}/app.json: ${e.message}`); }
 }).sort((a, b) => a.order - b.order);
+const at = a => `/${a.id}${has(`apps/${a.id}/website`) ? '/journey' : ''}`; // an app with a website of its own here has that at /<id>, and its page of the journey one step in
 const size = f => { // width and height of a webp, so that nothing jumps while it loads
   const b = fs.readFileSync(path.join(root, f)), k = b.toString('latin1', 12, 16);
   if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
@@ -59,11 +60,11 @@ const mod = f => `<script type="module" src="/js/${f}?${tag}"></script>`;
 const bar = (to, words, pale) => `<header class="bar${pale ? ' pale' : ''}"><a class="home" href="/" aria-label="pxlshpr, home"><img src="/ship/ship.svg" alt="" width="30" height="32"><span>pxlshpr</span></a><a class="to" href="${to}">${words}</a></header>`;
 const end = `<footer class="end sec"><div class="tow" aria-hidden="true">${[...apps].reverse().map(a => `<img class="crate" src="${crew(a.hue)}" alt=""><i></i>`).join('')}<img class="pull" src="/ship/ship.svg" alt=""></div><p>Made by hand and by Claude, one pixel at a time.</p></footer>`;
 // What the scripts need to know of the apps
-const known = Object.fromEntries([...apps.map(a => [a.id, { n: a.name, c: a.hue, i: `/${a.id}/icon.webp`, u: `/${a.id}` }]), ['flick', { n: 'Flick', c: '#8FD14F', i: crew('#8FD14F'), u: '/flick' }], ['site', { n: 'This site', c: '#8FA3FF', i: '/ship/tile-180.png', u: '/' }], ['other', { n: 'Other things', c: '#7A6A9E' }]]);
+const known = Object.fromEntries([...apps.map(a => [a.id, { n: a.name, c: a.hue, i: `/${a.id}/icon.webp`, u: at(a) }]), ['flick', { n: 'Flick', c: '#8FD14F', i: crew('#8FD14F'), u: '/flick' }], ['site', { n: 'This site', c: '#8FA3FF', i: '/ship/tile-180.png', u: '/' }], ['other', { n: 'Other things', c: '#7A6A9E' }]]);
 const facts = `<script type="application/json" id="apps">${JSON.stringify(known)}</script>`;
 
 /* ---- home ---- */
-const big = apps[0], tile = a => `<a class="app hue c-${a.id}" href="/${a.id}" data-app="${a.id}"><img class="icon" src="/${a.id}/icon.webp" alt="" width="58" height="58"><img class="crew" src="${crew(a.hue)}" data-asleep="${crew(a.hue, false)}" alt=""><h3>${esc(a.name)}</h3><p>${esc(a.line)}</p><div class="stand">${pips(a.stage)}<b>${esc(a.status)}</b></div></a>`;
+const big = apps[0], tile = a => `<a class="app hue c-${a.id}" href="${at(a)}" data-app="${a.id}"><img class="icon" src="/${a.id}/icon.webp" alt="" width="58" height="58"><img class="crew" src="${crew(a.hue)}" data-asleep="${crew(a.hue, false)}" alt=""><h3>${esc(a.name)}</h3><p>${esc(a.line)}</p><div class="stand">${pips(a.stage)}<b>${esc(a.status)}</b></div></a>`;
 put('index.html', page({ title: 'pxlshpr: shipping experiences, one pixel at a time', words: 'Ahmed Ragheb Khalaf designs and builds apps you enjoy using. See everything in the works, how each one began, and what is being worked on today.', url: '/', script: facts + mod('home.js'), body: `
 ${bar('#me', 'Who I am')}
 <section class="hero">
@@ -75,7 +76,7 @@ ${bar('#me', 'Who I am')}
 <section class="sec first" id="apps-list"><div class="wrap">
   <h2>What I’m building</h2>
   <div class="apps">
-  <a class="app wide hue c-${big.id}" href="/${big.id}" data-app="${big.id}"><div><img class="icon" src="/${big.id}/icon.webp" alt="" width="76" height="76"><h3>${esc(big.name)}</h3><p>${esc(big.line)}</p><div class="stand">${pips(big.stage)}<b>${esc(big.status)}</b></div></div><img class="crew" src="${crew(big.hue)}" data-asleep="${crew(big.hue, false)}" alt=""><div class="shot">${pic(big.id, big.shots[0].src, big.shots[0].alt)}</div></a>
+  <a class="app wide hue c-${big.id}" href="${at(big)}" data-app="${big.id}"><div><img class="icon" src="/${big.id}/icon.webp" alt="" width="76" height="76"><h3>${esc(big.name)}</h3><p>${esc(big.line)}</p><div class="stand">${pips(big.stage)}<b>${esc(big.status)}</b></div></div><img class="crew" src="${crew(big.hue)}" data-asleep="${crew(big.hue, false)}" alt=""><div class="shot">${pic(big.id, big.shots[0].src, big.shots[0].alt)}</div></a>
   ${apps.slice(1).map(tile).join('\n  ')}
   ${apps.length % 2 ? '' : '<a class="app yours" href="/idea"><h3>The next one</h3><p>Maybe it’s yours. Tell me about it.</p></a>'}
   </div>
@@ -131,14 +132,14 @@ for (const [n, a] of apps.entries()) {
   if (g) g.points.forEach(x => { if (!NOW[x.now]) bad(`${a.id}: "${x.title}" is neither done, doing nor later`); });
   let k = 0; const turn = () => k++ % 2 ? '' : ` hue c-${a.id}`;
   const nm = b.names || [], next = apps[(n + 1) % apps.length];
-  put(`${a.id}/index.html`, page({ title: `${a.name}: ${a.line}`, words: a.about, url: '/' + a.id, icon: `/${a.id}/icon.webp`, script: facts + mod('app.js') + (b.film ? mod('flick.js') : '') + (a.versus ? mod('then.js') : ''), body: `
+  put(`${at(a).slice(1)}/index.html`, page({ title: `${a.name}: ${a.line}`, words: a.about, url: at(a), icon: `/${a.id}/icon.webp`, script: facts + mod('app.js') + (b.film ? mod('flick.js') : '') + (a.versus ? mod('then.js') : ''), body: `
 ${bar('/#apps-list', 'All apps')}
 <main data-app="${a.id}" class="c-${a.id}">
 <section class="sec first head hue c-${a.id}"><div class="wrap">
   <img class="icon" src="/${a.id}/icon.webp" alt="" width="112" height="112">
   <h1>${esc(a.name)}</h1><p class="line">${esc(a.line)}</p><p>${esc(a.about)}</p>
   ${pips(a.stage)}<b>${esc(a.status)}</b>
-  ${act || L.site ? `<div class="gos">${act}${L.site ? `<a class="go${act ? ' second tint' : ''}" href="${L.site}">Its own website</a>` : ''}</div>` : ''}
+  ${act || L.site ? `<div class="gos">${act}${L.site ? `<a class="go${act ? ' second tint' : ''}" href="${L.site}">Website</a>` : ''}</div>` : ''}
   ${a.testing?.words ? `<p class="note">${esc(a.testing.words)}</p>` : ''}
 </div></section>
 <section class="sec" id="story"><div class="wrap"><h2>The journey</h2></div>
@@ -159,10 +160,10 @@ ${nm.length || b.pictures?.length ? `<section class="sec${turn()}" id="look"><di
 <section class="sec space" id="work"><div class="wrap"><h2>Days on ${esc(a.name)}</h2><p id="tally"></p></div><div class="years" id="years" tabindex="0" aria-label="Days of work, by year"></div>
   <div class="wrap"><div class="day" id="day" hidden></div></div></section>
 </main>
-<section class="sec hue c-${next.id}"><div class="wrap"><a class="nextapp" href="/${next.id}"><img src="/${next.id}/icon.webp" alt="" width="76" height="76"><div><span>Next</span><b>${esc(next.name)}</b></div></a></div></section>
+<section class="sec hue c-${next.id}"><div class="wrap"><a class="nextapp" href="${at(next)}"><img src="/${next.id}/icon.webp" alt="" width="76" height="76"><div><span>Next</span><b>${esc(next.name)}</b></div></a></div></section>
 ${end}
 <dialog aria-label="Picture"><button type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 2l14 14M16 2L2 16"/></svg></button><img alt=""></dialog>` }));
-  if (has(`apps/${a.id}/art`)) fs.cpSync(`${root}/apps/${a.id}/art`, `${out}/${a.id}`, { recursive: true }); copy(`apps/${a.id}/icon.webp`, `${a.id}/icon.webp`); if (has(`apps/${a.id}/film`)) copy(`apps/${a.id}/film`, `${a.id}/film`);
+  if (has(`apps/${a.id}/art`)) fs.cpSync(`${root}/apps/${a.id}/art`, `${out}/${a.id}`, { recursive: true }); copy(`apps/${a.id}/icon.webp`, `${a.id}/icon.webp`); if (has(`apps/${a.id}/website`)) copy(`apps/${a.id}/website`, a.id); if (has(`apps/${a.id}/film`)) copy(`apps/${a.id}/film`, `${a.id}/film`);
 }
 
 /* ---- the record ---- */

@@ -7,7 +7,9 @@
   "status": "Being built",
   "line": "Wake the mouse.",
   "about": "It watches you do your exercises through the camera, counts what counts, and tells you what to do next. Show it a new move once, or just describe it, and it can guide you through that one too.",
-  "links": {},
+  "links": {
+    "site": "/pontiki"
+  },
   "shots": [],
   "timeline": [
     {
