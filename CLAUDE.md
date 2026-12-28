@@ -1,0 +1,24 @@
+# pxlshpr.app
+
+My own site. Static pages made by one script, no framework. **This repo is public**: nothing private in a file, a test or a
+commit message (a pre-push hook looks for private words; if it is missing in a clone, copy it from the main folder).
+
+- **Make it:** `node make/site.mjs` → `out/` (not in git). **Put it live:** commit, then `make/deploy.sh` (pushes to `main`,
+  builds what is committed, sends `out/` to Vercel). A push alone deploys nothing. Never send the repo itself to Vercel, as was
+  done before 28 Dec 2026: the pages only exist in `out/`.
+- **An app is a folder:** `apps/<id>/app.json`, `icon.webp` (320 px, square corners), `art/*.webp`, maybe `film/`. Nothing else
+  changes for a new app, except its line in `APPS` in `make/record.py` so its days count (and its name in the nightly job).
+  - `stage`: 1 an idea, 2 being built, 3 in testing, 4 released. `hue` is its colour everywhere, `deep` the dark ground.
+  - `timeline`: in order of `at`. `era` marks a new name, `kind: "break"` with `until` a pause, `kind: "next"` what is planned
+    (no date). Only what is really planned.
+  - `began`: what the first message asked for, as short `points` (`now`: done, doing, later), never the message itself.
+  - `brand`: `names` that were tried (`picked: true` on the one), `colours`, `pictures`. `links.store`, `links.testflight` with
+    `testing.open: true` when anyone can join.
+- **The record** (`make/record.py`) runs every 5 minutes on my Mac and writes JSON to the branch `live`; the pages read it from
+  there, so no deploy is needed. It says only which app, when, and what kind of work. The line for each day is written once a night.
+- **`/idea`** posts to `api/idea.mjs`, which keeps an idea in a private store until my Mac collects it. At most 20 a day.
+- **The game** is `src/js/game.js`, opened by the bug or the ship at the foot of a page, or by typing "bug".
+- `/flick` is made by the Flick repo and `/pipeline`'s skills by theirs: change them there, then deploy from here.
+- **Colours and dark:** some browsers darken pages by force. App colours are plain values per class (`.c-<id>`), and squares of
+  colour are pictures (`chip()`), because a darkener changes backgrounds but not pictures. Words on a canvas never start at alpha 0.
+- Words: plain, short, first person. Phone first.
