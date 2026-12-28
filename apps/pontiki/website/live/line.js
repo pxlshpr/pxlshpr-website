@@ -211,13 +211,14 @@ export async function host({ code, again, device, addresses, at = MEETING, pulse
   code ??= again ? undefined : newCode();
   // A room for coming back is opened again and again by the same one, also after it was shut down in the middle.
   const k = await keys(again ?? code), me = again ? k.room.split('').reverse().join('') : newId(), server = new Server(at), line = new Line({ addresses }), go = newId();
-  let stops, done = false;
-  const stopped = new Promise((_, bad) => stops = bad), over = () => { if (done) return; done = true; server.call('meet:close', { room: k.room, me }).catch(() => {}).then(() => server.close()); };
+  let stops, opens, done = false;
+  const isOpen = new Promise(r => opens = r), stopped = new Promise((_, bad) => stops = bad), over = () => { if (done) return; done = true; server.call('meet:close', { room: k.room, me }).catch(() => {}).then(() => server.close()); };
   stopped.catch(() => {});
   server.offline = () => stops(new Trouble('OFFLINE'));
   const met = async () => {
     // What it says of itself is there before anybody comes, so that one word back is enough.
     const { until } = await server.call('meet:open', { room: k.room, me, box: await seal(k, 'host', { sdp: await line.half(), device, go }) });
+    opens();
     const note = await new Promise((good, bad) => {
       let waits;
       setTimeout(() => bad(new Trouble('RUN_OUT')), clampTime(until - Date.now()));
@@ -238,6 +239,8 @@ export async function host({ code, again, device, addresses, at = MEETING, pulse
   };
   const ready = Promise.race([met(), stopped]).catch(e => { line.close(e.message); throw e; }).finally(over);
   ready.catch(() => {});
+  // A code is shown when somebody can come in by it, and not a moment sooner: a square is read at once.
+  await Promise.race([isOpen, ready]);
   return { code, line: ready, stop: () => stops(new Trouble('STOPPED')) };
 }
 const clampTime = ms => Math.min(Math.max(ms, 60_000), 360_000);
