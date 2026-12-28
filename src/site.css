@@ -119,6 +119,16 @@ HUES
 .legend i { width: 13px; height: 13px; border-radius: 3px; }
 .legend [aria-pressed=false] { opacity: .45; }
 
+.slide { margin-top: 30px; } .slide[hidden] { display: none; }
+.saying { min-height: 96px; } .saying b { display: block; font-size: 34px; line-height: 1; } .saying p { margin-top: 6px; line-height: 1.4; }
+.rails { position: relative; margin: 0 14px; padding-top: 58px; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .moving .rails { cursor: grabbing; }
+.rails canvas { display: block; width: 100%; height: 60px; }
+.held { position: absolute; top: 0; bottom: 0; left: 100%; width: 0; pointer-events: none; } .held::after { content: ''; position: absolute; top: 50px; bottom: 0; left: -1px; width: 2px; background: currentColor; }
+.held img { position: absolute; left: -22px; top: 0; width: 45px; height: 48px; max-width: none; image-rendering: pixelated; transition: transform .18s; } .moving .held img { transform: scale(1.25); transform-origin: 50% 100%; }
+.ends { position: relative; height: 20px; margin: 7px 14px 0; font: 500 12px/1.4 'JetBrains Mono', monospace; } .ends span { position: absolute; }
+.slide input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; } .slide:has(input:focus-visible) .rails { outline: 3px solid var(--pink); outline-offset: 6px; border-radius: 6px; }
+.slide .go { margin-top: 14px; } .day { transition: opacity .2s; } .slide.moving ~ .day { opacity: .35; }
+
 .day { margin-top: 22px; padding: 18px 16px 16px; border-radius: 16px; background: var(--panel); }
 .day header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .day h3 { font-size: 30px; }

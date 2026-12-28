@@ -85,7 +85,7 @@ ${bar('#me', 'Who I am')}
   <h2>Proof of work</h2>
   <p>A square for every day since 2020, in the colours of the apps I was on. It fills itself in while I work.</p></div>
   <div class="years" id="years" tabindex="0" aria-label="Days of work, by year"></div>
-  <div class="wrap"><div class="legend" id="legend"></div><div class="day" id="day" hidden></div>
+  <div class="wrap"><div class="legend" id="legend"></div><div class="slide" id="slide" hidden></div><div class="day" id="day" hidden></div>
   <div class="gos"><a class="go" href="/record">Every day, hour by hour</a></div></div>
 </section>
 <section class="sec"><div class="wrap">
@@ -171,7 +171,7 @@ ${bar('/#apps-list', 'All apps', true)}
 <section class="sec first space" style="padding-top:92px"><div class="wrap"><h1>Proof of work</h1>
   <p class="lead">A square for every day, in the colours of the apps I was on. The brighter the square, the longer the day. Tap one to see what I did that day.</p></div>
   <div class="years" id="years" tabindex="0" aria-label="Days of work, by year"></div>
-  <div class="wrap"><div class="legend" id="legend"></div><div class="day" id="day" hidden></div><p class="soft" id="fresh" style="margin-top:14px;font-size:15px"></p></div>
+  <div class="wrap"><div class="legend" id="legend"></div><div class="slide" id="slide" hidden></div><div class="day" id="day" hidden></div><p class="soft" id="fresh" style="margin-top:14px;font-size:15px"></p></div>
 </section>
 <section class="sec"><div class="wrap"><h2>In numbers</h2><div class="tally" id="tally"></div></div></section>
 <section class="sec hue c-gold"><div class="wrap"><h2>How it keeps itself</h2>

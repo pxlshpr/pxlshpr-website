@@ -5,7 +5,7 @@ export const minutes = d => d ? Object.values(d[0]).reduce((a, b) => a + b, 0) :
 const light = m => m <= 0 ? 0 : m < 45 ? .42 : m < 120 ? .62 : m < 300 ? .82 : 1;
 
 export async function grid(box, { only, pick, legend } = {}) {
-  let days = await record('days.json'), chosen, focus = only || null;
+  const told = []; let days = await record('days.json'), chosen, focus = only || null;
   const all = Object.keys(days).filter(d => !only || days[d][0][only]), today = iso(new Date());
   if (!all.length) return { days, all };
   const years = [], first = +all[0].slice(0, 4);
@@ -37,7 +37,9 @@ export async function grid(box, { only, pick, legend } = {}) {
     }
   };
   const all_ = () => years.forEach(y => paint(y)); all_(); onTheme(all_);
-  const choose = (d, tell = true) => { chosen = d; all_(); reveal(d); if (tell) pick?.(d); };
+  // While the slider moves: only the years it touches are drawn again, and the squares glide along with it
+  const mark = d => { const was = chosen; chosen = d; for (const Y of years) if (Y.y === +d.slice(0, 4) || (was && Y.y === +was.slice(0, 4))) paint(Y); const Y = years.find(y => y.y === +d.slice(0, 4)); if (Y) box.scrollLeft = Y.e.offsetLeft - box.offsetLeft + (Y.day(date(d)) / 7 - Y.col0) * P - box.clientWidth / 2; };
+  const choose = (d, tell = true) => { chosen = d; all_(); reveal(d); if (tell) pick?.(d); told.forEach(f => f(d)); };
   for (const Y of years) Y.c.addEventListener('click', e => {
     const b = Y.c.getBoundingClientRect(), k = (Math.floor((e.clientX - b.left) / P) + Y.col0) * 7 + Math.floor((e.clientY - b.top) / P) - Y.lead, d = new Date(Y.y, 0, 1 + k);
     if (d.getFullYear() === Y.y && d <= Y.end) choose(iso(d));
@@ -54,5 +56,5 @@ export async function grid(box, { only, pick, legend } = {}) {
   }
   // It fills up from the left the first time it is seen
   if (!still) { const Y = years.at(-1); paint(Y, 0); new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); let t0; const f = t => { t0 ??= t; const p = Math.min(1, (t - t0) / 900); paint(Y, p); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { threshold: .4 }).observe(box); }
-  return { days, all, choose, refresh: async () => { days = await record('days.json', true); all_(); } };
+  return { days, all, choose, mark, onChoose: f => told.push(f), refresh: async () => { days = await record('days.json', true); all_(); } };
 }
