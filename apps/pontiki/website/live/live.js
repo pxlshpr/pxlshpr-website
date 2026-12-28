@@ -66,7 +66,7 @@ async function back() {
   if (!stop.signal.aborted) { leave(); $('.why').textContent = 'Your iPhone didn’t come back. Try with a new code.'; }
 }
 function begin(l) {
-  line = l; kept.again = l.again; phone = l.other?.name || 'Your iPhone'; $('.away').hidden = true; $('.with').textContent = `With ${phone}`;
+  line = l; kept.again = l.again; phone = l.other?.name || 'Your iPhone'; sleeping = false; away(false); $('.with').textContent = `With ${phone}`;
   l.hears = (lane, bytes) => { numbers.bytes += bytes.length; const m = read(bytes); if (m) hear(m); };
   l.lost.then(why => { if (line === l) gone(why); });
   tell('hello', { speaks: 1, least: 1, device: me, can: hasCamera() ? ['screen', 'eye'] : ['screen'] });
@@ -75,17 +75,19 @@ function begin(l) {
   clips.forEach((c, id) => { if (!c) clips.delete(id); });
   if (body.dataset.page === 'finding') show(page);
 }
-let left = null;
+let left = null, sleeping = false;
+/** Over everything while the phone can't be heard, or its app is behind another one. */
+function away(is) { $('.away').hidden = !is; $('.away p').textContent = sleeping ? 'The app isn’t open on it any more. Open it again, and it goes on.' : 'I’m looking for it. Keep the app open on it.'; }
 function gone() {
   line = null; sharp = null;
   // Said goodbye: there is nobody to look for.
   if (left) { const why = left; left = null; leave(); $('.why').textContent = why; return; }
-  if (body.dataset.page === 'finding') go('finding'); else $('.away').hidden = false;
+  if (body.dataset.page === 'finding') go('finding'); else away(true);
   back();
 }
 function leave() {
   looking?.abort(); if (line) { tell('bye', { why: 'closed' }); const l = line; line = null; setTimeout(() => l.close('left'), 200); }
-  kept.again = null; role = 'screen'; camera.stop(); sound.stop(); pictures.clear(); page = { page: 'none' }; list = null; clips.clear(); $('.away').hidden = true; free(); go('join'); typed();
+  kept.again = null; role = 'screen'; camera.stop(); sound.stop(); pictures.clear(); page = { page: 'none' }; list = null; clips.clear(); sleeping = false; away(false); free(); go('join'); typed();
 }
 
 // What it says -------------------------------------------------------------------------------------------------------------------------------
@@ -97,13 +99,14 @@ function hear(m) {
     case 'page': show(m); break;
     case 'list': list = m; lists(); break;
     case 'clip': clips.set(m.clip.id, opened(m.clip)); wake(); break;
-    case 'hello': phone = m.device?.name || phone; $('.with').textContent = `With ${phone}`; break;
+    case 'hello': if (sleeping) { sleeping = false; away(false); } phone = m.device?.name || phone; $('.with').textContent = `With ${phone}`; break;
     case 'be': be(m.role); break;
     case 'wish': camera.wish = { ...camera.wish, ...m, pictures: m.pictures ?? null }; break;
     case 'order': if (m.order === 'flip') camera.flip(); else if (m.order === 'fresh') camera.key = camera.film.key = true; break;
     case 'ping': tell('pong', { at: m.at, theirs: performance.now() / 1000 }); break;
     case 'pong': numbers.trip = performance.now() - m.at * 1000; break;
-    case 'bye': left = m.why === 'taken' ? 'Your iPhone works with another device now.' : m.why === 'version' ? 'The app on your iPhone is another version than this page. Update it, and try again.' : m.why === 'asleep' ? null : 'Your iPhone has closed it.'; break;
+    case 'bye': if (m.why === 'asleep') { sleeping = true; away(true); break; }
+      left = m.why === 'taken' ? 'Your iPhone works with another device now.' : m.why === 'version' ? 'The app on your iPhone is another version than this page. Update it, and try again.' : 'Your iPhone has closed it.'; break;
   }
 }
 /** Ten times in two seconds it says how far it has got, so that what is sent suits the line. */
