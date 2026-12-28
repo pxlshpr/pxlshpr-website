@@ -45,6 +45,7 @@ const page = ({ title, words, url, body, script = '', icon = '' }) => `<!doctype
 <meta name="theme-color" content="#F3EFFC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#170C2B" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/ship/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/ship/tile-180.png">
 <link rel="preload" href="/fonts/handjet.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="record" content="https://raw.githubusercontent.com/pxlshpr/pxlshpr-website/live/">
 <link rel="stylesheet" href="/site.css?${tag}">
 <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.className = 'js';</script>
 ${script}

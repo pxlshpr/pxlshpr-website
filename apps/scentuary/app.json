@@ -4,13 +4,14 @@
   "hue": "#FF9D8C",
   "deep": "#44191C",
   "stage": 3,
-  "status": "With a few testers",
+  "status": "In testing",
   "line": "Your scent, right now.",
   "about": "Your perfume shelf as a table you can walk around. Take a photo of your bottles and they stand there in 3D, filled to the right level, with a word on which one to wear today and why.",
-  "links": {},
+  "links": {
+    "testflight": "https://testflight.apple.com/join/TBptuwCt"
+  },
   "testing": {
-    "open": false,
-    "words": "A handful of people have it. The next round will be open."
+    "open": true
   },
   "shots": [],
   "timeline": [
@@ -41,11 +42,7 @@
     {
       "at": "2026-12-22",
       "title": "First TestFlight build",
-      "words": "For a few people first."
-    },
-    {
-      "title": "Open testing",
-      "kind": "next"
+      "words": "Open to anyone with the link."
     },
     {
       "title": "On the App Store",
