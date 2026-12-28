@@ -155,7 +155,7 @@ ${nm.length || b.pictures?.length ? `<section class="sec${turn()}" id="look"><di
 <section class="sec hue c-${next.id}"><div class="wrap"><a class="nextapp" href="/${next.id}"><img src="/${next.id}/icon.webp" alt="" width="76" height="76"><div><span>Next</span><b>${esc(next.name)}</b></div></a></div></section>
 ${end}
 <dialog aria-label="Picture"><button type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3"><path d="M2 2l14 14M16 2L2 16"/></svg></button><img alt=""></dialog>` }));
-  fs.cpSync(`${root}/apps/${a.id}/art`, `${out}/${a.id}`, { recursive: true }); copy(`apps/${a.id}/icon.webp`, `${a.id}/icon.webp`); if (has(`apps/${a.id}/film`)) copy(`apps/${a.id}/film`, `${a.id}/film`);
+  if (has(`apps/${a.id}/art`)) fs.cpSync(`${root}/apps/${a.id}/art`, `${out}/${a.id}`, { recursive: true }); copy(`apps/${a.id}/icon.webp`, `${a.id}/icon.webp`); if (has(`apps/${a.id}/film`)) copy(`apps/${a.id}/film`, `${a.id}/film`);
 }
 
 /* ---- the record ---- */
