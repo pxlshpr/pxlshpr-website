@@ -28,7 +28,7 @@ src="film.mp4"&gt;</code></h1>
 
 <section class="sec space"><div class="wrap">
   <h2>Where a short video loses its time</h2>
-  <p>Somebody opens a page with a film of 22 seconds, and taps “the big wave”, at 0:12.9. These are two recordings of that tap, in the same browser on the same connection: 4 Mbit/s, and a quarter of a second until the server answers. Scroll to run them.</p>
+  <p>Somebody opens a page with a film of 22 seconds, and taps “the big wave”, at 0:12.9. These are two recordings of that tap, in the same browser on the same connection: 3.6 Mbit/s, and a quarter of a second until the server answers. Scroll to run them.</p>
   <p class="key">Across is the place in the film, down is the time since the tap. <i class="a"></i>and <i class="b"></i>are seconds of the film arriving, <i class="c"></i>are seconds that nobody was waiting for, and <i></i>is what you see on the screen.</p>
   <div class="recorder" id="recorder">
     <div class="machines pair">
@@ -59,7 +59,7 @@ src="film.mp4"&gt;</code></h1>
       <tr><th scope="row">The first tap is on a moment</th><td>3.6 <small>(4.5)</small></td><td class="f">0.83 <small>(1.1)</small></td><td>1.3 <small>(2.6)</small></td><td class="f">0.72 <small>(1.0)</small></td></tr>
       <tr><th scope="row">Jump to a part that hasn’t loaded</th><td>1.9 <small>(3.6)</small></td><td class="f">0.77 <small>(1.0)</small></td><td>1.3 <small>(2.6)</small></td><td class="f">0.73 <small>(1.0)</small></td></tr>
     </tbody></table></div>
-  <p class="small" id="how">Seconds from the tap until the picture moves: the middle of ten tries, and the slowest in brackets. The same film, 22 seconds at the same quality, on 4 Mbit/s with 0.25 s to answer, in the browsers’ engines on a Mac. The heavier the film, the more it gains. Chrome’s own player starts just as quickly, and in a lighter film we tried it jumps just as quickly too; Safari’s took three seconds to start with either. <a href="https://github.com/pxlshpr/Flick/blob/main/test/compare.cjs">Measure it with a film of your own.</a></p>
+  <p class="small" id="how">Seconds from the tap until the picture moves: the middle of ten tries, and the slowest in brackets. The same film, 22 seconds at the same quality, on 3.6 Mbit/s with 0.25 s to answer, in the browsers’ engines on a Mac. The heavier the film, the more it gains. Chrome’s own player starts just as quickly, and in a lighter film we tried it jumps just as quickly too; Safari’s took three seconds to start with either. <a href="https://github.com/pxlshpr/Flick/blob/main/test/compare.cjs">Measure it with a film of your own.</a></p>
 
   <h2 class="again">How it is built</h2>
   <p>One file, one custom element, no framework inside. Most of the work is in deciding what to fetch next.</p>
