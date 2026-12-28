@@ -186,7 +186,8 @@ export class Line {
     if (this.hearer) this.hearer(lane, bytes); else this.early.push([lane, bytes]);
   }
 
-  own(m) { if (m.again) { this.again = from64(m.again); this.kept?.(); } }
+  /** A pulse is answered at once: whoever is out of sight has a clock that hardly runs, and hears all the same. */
+  own(m) { if (m.again) { this.again = from64(m.again); this.kept?.(); } else if (!m.back) this.tell({ back: 1 }); }
   tell(m) { this.send('line', text.encode(JSON.stringify(m))); }
   /** Once a second, by whoever has a clock that isn't slowed down. A line that has been quiet for too long is lost, whatever else it says. */
   beat() {

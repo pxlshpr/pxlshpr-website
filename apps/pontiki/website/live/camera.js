@@ -4,7 +4,7 @@
 export class Film {
   /** The next one is to be begun with. */
   key = true;
-  constructor(sends, { bits = 2_500_000, stills = false } = {}) { Object.assign(this, { sends, bits, stills }); this.number = 0; this.times = new Map(); this.since = 0; this.fails = 0; }
+  constructor(sends, { bits = 2_500_000, stills = false } = {}) { Object.assign(this, { sends, bits, stills }); this.number = 0; this.times = new Map(); this.since = 0; this.fails = 0; this.making = 0; }
 
   async take(c, time) {
     const w = c.width, h = c.height;
@@ -26,11 +26,13 @@ export class Film {
     const [time, width, height] = this.times.get(chunk.timestamp) ?? [chunk.timestamp / 1e6, 0, 0];
     this.sends('picture', { number: ++this.number, time, width, height, head: chunk.type === 'key' ? this.head : null, body });
   }
-  /** One at a time, each by itself. */
+  /** Each by itself. Making one is slow for reasons of the browser's own, so three are made at once, and go in their order. */
   async still(c, time) {
-    if (this.making) return;
-    this.making = true;
-    try { const b = await (c.convertToBlob ? c.convertToBlob({ type: 'image/jpeg', quality: .7 }) : new Promise(r => c.toBlob(r, 'image/jpeg', .7))); this.sends('still', { number: ++this.number, time, width: c.width, height: c.height, body: new Uint8Array(await b.arrayBuffer()) }); } finally { this.making = false; }
+    if (this.making >= 3) return;
+    this.making++;
+    const [w, h] = [c.width, c.height], before = this.last, made = c.convertToBlob ? c.convertToBlob({ type: 'image/jpeg', quality: .7 }) : new Promise(r => c.toBlob(r, 'image/jpeg', .7));
+    this.last = (async () => { try { const body = new Uint8Array(await (await made).arrayBuffer()); await before; if (this.making) this.sends('still', { number: ++this.number, time, width: w, height: h, body }); } catch { /* the next one */ } finally { this.making--; } })();
+    await this.last;
   }
   close() { if (this.encoder?.state !== 'closed') this.encoder?.close(); this.encoder = null; this.of = null; }
 }
@@ -86,7 +88,8 @@ export class Camera {
     const v = this.video, long = Math.max(v.videoWidth, v.videoHeight); if (!long) return;
     // What hasn't left yet is waited for: a picture that comes late is worth nothing.
     if (this.waiting() > 60_000) { this.skipped = (this.skipped ?? 0) + 1; return; }
-    const k = Math.min(1, this.wish.pictures / long), w = Math.round(v.videoWidth * k / 2) * 2, h = Math.round(v.videoHeight * k / 2) * 2, time = performance.now() / 1000;
+    // A JPEG each time takes long to make and weighs a lot: a smaller one more often says more about somebody who moves.
+    const k = Math.min(1, (this.film.stills ? Math.min(this.wish.pictures, 640) : this.wish.pictures) / long), w = Math.round(v.videoWidth * k / 2) * 2, h = Math.round(v.videoHeight * k / 2) * 2, time = performance.now() / 1000;
     const c = this.canvas ??= new OffscreenCanvas(w, h); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     (this.g ??= c.getContext('2d', { alpha: false })).drawImage(v, 0, 0, w, h);
     await this.film.take(c, time);

@@ -2,6 +2,8 @@
 
 export class Sound {
   isOn = false;
+  /** Pieces that came, and how they are getting on: `{ahead, gaps}`, in seconds and since it began. */
+  came = 0; is = null;
   /** From something pressed: a page may only begin to sound then. False when it can't. */
   async start() {
     this.isOn = true;
@@ -10,7 +12,7 @@ export class Sound {
         // The pieces have this many samples a second, and the browser turns them into its own.
         const c = this.heard = new AudioContext({ sampleRate: 24000, latencyHint: 'interactive' });
         await c.audioWorklet.addModule(new URL('./pieces.js', import.meta.url));
-        this.runs = new AudioWorkletNode(c, 'pieces', { numberOfInputs: 0, outputChannelCount: [1] }); this.runs.connect(c.destination);
+        this.runs = new AudioWorkletNode(c, 'pieces', { numberOfInputs: 0, outputChannelCount: [1] }); this.runs.connect(c.destination); this.runs.port.onmessage = e => { this.is = e.data; };
       }
       await this.heard.resume();
       return this.heard.state === 'running';
@@ -19,6 +21,7 @@ export class Sound {
   stop() { this.isOn = false; this.runs?.port.postMessage('clear'); this.heard?.suspend().catch(() => {}); }
   take({ rate, samples }) {
     if (!this.isOn || !this.runs) return;
+    this.came++;
     let f = new Float32Array(samples.length);
     for (let i = 0; i < f.length; i++) f[i] = samples[i] / 32768;
     // Another number of samples a second: in between the two beside it is near enough for a voice.
