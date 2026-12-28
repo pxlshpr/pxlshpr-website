@@ -1,0 +1,66 @@
+{
+  "name": "Plae",
+  "order": 8,
+  "hue": "#FF8F2E",
+  "deep": "#3E1D08",
+  "stage": 2,
+  "status": "Used by me",
+  "line": "Plays anything you throw at it.",
+  "about": "A video player for the Mac, iPhone and iPad that doesn’t ask what kind of file it is. It shows your videos as a wall of posters, remembers where you stopped on every device, and lets you look around in 360° films. When you can’t choose, surf: swipe, and something else is on.",
+  "links": {},
+  "testing": {
+    "open": false,
+    "words": "Not out yet. For now it is only on my own devices."
+  },
+  "shots": [],
+  "timeline": [
+    {
+      "at": "2026-06-15",
+      "title": "A player for the Mac",
+      "words": "First called Vista, and Plae by the end of the same day.",
+      "era": "Plae"
+    },
+    {
+      "at": "2026-06-16",
+      "title": "On the iPhone and iPad",
+      "words": "With your videos as a wall of posters."
+    },
+    {
+      "at": "2026-06-17",
+      "title": "Subtitles",
+      "words": "Found for you, and kept."
+    },
+    {
+      "at": "2026-06-19",
+      "until": "2026-09-28",
+      "title": "A break",
+      "words": "A summer of NutriKit.",
+      "kind": "break"
+    },
+    {
+      "at": "2026-09-29",
+      "title": "Channel surfing",
+      "words": "Swipe through your own videos like an old television."
+    },
+    {
+      "at": "2026-12-08",
+      "title": "It remembers",
+      "words": "Where you stopped and what you watched, on every device."
+    },
+    {
+      "at": "2026-12-09",
+      "title": "A new player",
+      "words": "Large buttons in the corners, and a title card."
+    }
+  ],
+  "brand": {
+    "names": [],
+    "colours": [
+      "#FFD15C",
+      "#FFAA1D",
+      "#3A3530",
+      "#1A181B"
+    ],
+    "pictures": []
+  }
+}

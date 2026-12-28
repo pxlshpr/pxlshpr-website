@@ -1,0 +1,82 @@
+{
+  "name": "Kit",
+  "order": 7,
+  "hue": "#D9DEF2",
+  "deep": "#20253F",
+  "stage": 2,
+  "status": "Used daily, by me",
+  "line": "Say it, and it is taken care of.",
+  "about": "My own assistant, on the iPhone, the iPad and the Apple Watch. I tell it what is on my mind and it sorts out my days: things to do, the calendar, who to get back to. The apps on this site are built through it too. I speak, and Claude gets to work on my Mac.",
+  "links": {},
+  "testing": {
+    "open": false,
+    "words": "It runs on my own Mac and knows my own life, so nobody else can have it yet."
+  },
+  "shots": [],
+  "timeline": [
+    {
+      "at": "2026-11-24",
+      "title": "The first lines",
+      "words": "A command for reminders and the calendar, saved at 8:13 in the morning.",
+      "era": "Tiller"
+    },
+    {
+      "at": "2026-11-24",
+      "title": "An app by lunch",
+      "words": "LifeKit, on the phone by 13:26, with a microphone.",
+      "era": "LifeKit"
+    },
+    {
+      "at": "2026-11-25",
+      "title": "Now called Kit",
+      "words": "Renamed 22 minutes after midnight.",
+      "era": "Kit"
+    },
+    {
+      "at": "2026-11-27",
+      "title": "Work from the sofa",
+      "words": "Every chat with Claude on one page, to start, steer and stop from the phone."
+    },
+    {
+      "at": "2026-12-02",
+      "title": "On the Apple Watch",
+      "words": "Ask from the wrist, and have the answer read out."
+    },
+    {
+      "at": "2026-12-08",
+      "title": "Catch up",
+      "words": "The people waiting on a reply, as a deck of cards."
+    },
+    {
+      "at": "2026-12-18",
+      "title": "Replies in my own style",
+      "words": "Say what you mean, and it is written the way I write."
+    },
+    {
+      "at": "2026-12-21",
+      "title": "At home on the iPhone Duo",
+      "words": "The list on one half, the chat on the other."
+    },
+    {
+      "at": "2026-12-26",
+      "title": "Photos in plain words",
+      "words": "Ask for “the last ones with glasses” and there they are."
+    },
+    {
+      "at": "2026-12-27",
+      "title": "Blank canvas",
+      "words": "Say an idea, and a whole new project begins."
+    }
+  ],
+  "brand": {
+    "names": [],
+    "colours": [
+      "#F3867F",
+      "#C56BE8",
+      "#4F8DF5",
+      "#5FDCB0",
+      "#1B1440"
+    ],
+    "pictures": []
+  }
+}
