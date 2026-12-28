@@ -33,7 +33,7 @@ h1 { font-size: clamp(46px, 12.6vw, 104px); line-height: .88; }
 .bar.ease { transition: transform .24s cubic-bezier(.3,0,.2,1); }
 .bar.show, .bar.slim:focus-within { transform: none; }
 .home { gap: 9px; font: 620 25px/1 Handjet; }
-.home canvas { width: 28px; height: 30px; }
+.home img { width: 28px; height: 30px; image-rendering: pixelated; }
 .slim .home { padding: 0 8px; }
 .slim .home span { display: none; }
 .get { font-weight: 500; font-size: 16px; }

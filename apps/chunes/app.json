@@ -1,0 +1,103 @@
+{
+  "name": "Chunes",
+  "order": 2,
+  "hue": "#F472B6",
+  "deep": "#3F1236",
+  "stage": 3,
+  "status": "In testing",
+  "line": "Tag your music, build mixes, drop markers.",
+  "about": "For people who listen on purpose. Chunes reads the feel of every song in your Apple Music library and tags it, so you can ask for a mood and get a mix that holds together.",
+  "links": {
+    "testflight": "https://testflight.apple.com/join/zbbMFNMs",
+    "site": "https://chunes-website.vercel.app"
+  },
+  "testing": {
+    "open": false,
+    "words": "The last test build has run out. The next one opens the doors again."
+  },
+  "shots": [
+    {
+      "src": "player",
+      "alt": "A song playing on a record, with its tags"
+    },
+    {
+      "src": "tags",
+      "alt": "Picking the tags of a song"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2020-01-12",
+      "title": "Choons",
+      "words": "The first code, spelled with two Os.",
+      "era": "Choons"
+    },
+    {
+      "at": "2020-10-19",
+      "until": "2021-08-04",
+      "title": "A break",
+      "kind": "break"
+    },
+    {
+      "at": "2021-08-04",
+      "title": "Second try",
+      "words": "Written again on top of what the first one taught me."
+    },
+    {
+      "at": "2021-12-27",
+      "until": "2023-03-26",
+      "title": "A break",
+      "words": "Prep, now NutriKit, took over.",
+      "kind": "break"
+    },
+    {
+      "at": "2023-03-28",
+      "title": "Third try",
+      "words": "Split into small packages, then rebuilt twice in one summer."
+    },
+    {
+      "at": "2023-09-13",
+      "until": "2025-03-14",
+      "title": "A break",
+      "kind": "break"
+    },
+    {
+      "at": "2025-03-14",
+      "title": "Chunes",
+      "words": "A new spelling and a fresh start.",
+      "era": "Chunes"
+    },
+    {
+      "at": "2026-01-17",
+      "title": "First TestFlight build",
+      "words": "Open to anyone with the link."
+    },
+    {
+      "at": "2026-04-18",
+      "title": "It tags for you",
+      "words": "AI listens for the mood and tags a whole library."
+    },
+    {
+      "at": "2026-06-06",
+      "title": "A proper welcome",
+      "words": "Import, tag and play your first mix in six steps."
+    },
+    {
+      "title": "A new test build",
+      "kind": "next"
+    },
+    {
+      "title": "On the App Store",
+      "kind": "next"
+    }
+  ],
+  "brand": {
+    "names": [],
+    "colours": [
+      "#A855F7",
+      "#EC4899",
+      "#0C0A1E"
+    ],
+    "pictures": []
+  }
+}

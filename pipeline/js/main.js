@@ -17,15 +17,14 @@ const stage = createStage($('#stage'), { onCell: i => inside.open(i), onNode });
 const inside = createInside($('#inside'), stage);
 const hero = $('.hero'), light = () => hero.classList.add('lit');
 if (still.matches) { stage.settle(); light(); } else stage.open(light); // the click in the opening is what fills in the title
-onTheme(() => { readTheme(); stage.repaint(); mark(); });
+onTheme(() => { readTheme(); stage.repaint(); });
 
-// ---- The bar: the logo and one link. It slims down and steps aside while you read on ----
-const bar = $('.bar'), logo = bar.querySelector('canvas');
-function mark() { const k = 30 / 116, g = fit(logo, 28, 30); g.clearRect(0, 0, 28, 30); for (const p of LOGO) box(g, (p.x - 40) * k, (p.y - 45) * k, 22 * k, 22 * k, 4 * k, PX[p.c]); cursor(g, 69.6 * k, 55.8 * k, 60 * k, { rim: bar.classList.contains('slim') ? theme.ink : theme.ground }); }
-let seenY = scrollY, quiet = 0; mark(); // quiet: until when a scroll is the page's own doing
+// ---- The bar: the ship and one link. It slims down and steps aside while you read on ----
+const bar = $('.bar');
+let seenY = scrollY, quiet = 0; // quiet: until when a scroll is the page's own doing
 function follow() {
   const y = Math.max(0, scrollY), on = bar.classList.contains('slim');
-  if (!on && y > 130) { bar.classList.add('slim'); mark(); requestAnimationFrame(() => bar.classList.add('ease')); } else if (on && y <= 60) { bar.classList.remove('slim', 'ease', 'show'); mark(); }
+  if (!on && y > 130) { bar.classList.add('slim'); requestAnimationFrame(() => bar.classList.add('ease')); } else if (on && y <= 60) { bar.classList.remove('slim', 'ease', 'show'); }
   if (Math.abs(y - seenY) > 6) { bar.classList.toggle('show', y > 130 && y < seenY && performance.now() > quiet); seenY = y; }
 }
 addEventListener('scroll', follow, { passive: true }); follow();

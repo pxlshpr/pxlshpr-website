@@ -1,0 +1,259 @@
+{
+  "name": "NutriKit",
+  "order": 1,
+  "hue": "#C084FC",
+  "deep": "#2C1554",
+  "stage": 4,
+  "status": "Live on the App Store",
+  "line": "Food tracking that keeps up with you.",
+  "about": "Log a meal from a photo, by voice, by typing or with a barcode, and see where your day stands at a glance. The figures come from food databases, and the assistant shows its sources.",
+  "links": {
+    "store": "https://apps.apple.com/app/id6743310336",
+    "site": "https://getnutrikit.app"
+  },
+  "shots": [
+    {
+      "src": "shot-1",
+      "alt": "Your day, at a glance"
+    },
+    {
+      "src": "shot-2",
+      "alt": "Snap what you ate, get the real numbers"
+    },
+    {
+      "src": "shot-3",
+      "alt": "A diary you can read in a second"
+    },
+    {
+      "src": "shot-4",
+      "alt": "Ask anything, get real figures"
+    },
+    {
+      "src": "shot-5",
+      "alt": "Log it your way"
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2020-08-11",
+      "title": "Liv2eat",
+      "words": "The idea, written down as a list of features and a mind map.",
+      "era": "Liv2eat"
+    },
+    {
+      "at": "2020-11-01",
+      "title": "Kalory",
+      "words": "The first real app is started. The face on its icon licks its lips.",
+      "pic": "kalory-icon-2020",
+      "era": "Kalory"
+    },
+    {
+      "at": "2020-12-15",
+      "until": "2021-04-11",
+      "title": "A break",
+      "kind": "break"
+    },
+    {
+      "at": "2021-05-30",
+      "title": "Now called Prep",
+      "words": "A new name, and soon a project of its own. The face stays.",
+      "pic": "prep-icon-2021",
+      "era": "Prep"
+    },
+    {
+      "at": "2021-07-15",
+      "until": "2022-01-02",
+      "title": "A break",
+      "words": "The longest one: almost six months.",
+      "kind": "break"
+    },
+    {
+      "at": "2022-01-02",
+      "title": "Back at it",
+      "words": "The start of the long stretch."
+    },
+    {
+      "at": "2022-05-18",
+      "title": "It reads labels",
+      "words": "Nutrition labels, read from a photo, before AI could."
+    },
+    {
+      "at": "2022-11-01",
+      "title": "A whole app",
+      "words": "Everything put together in one place.",
+      "pic": "prep-icon-2023"
+    },
+    {
+      "at": "2023-04-09",
+      "until": "2023-06-04",
+      "title": "A break",
+      "words": "Time spent on Chunes instead.",
+      "kind": "break"
+    },
+    {
+      "at": "2023-07-08",
+      "title": "Started over",
+      "words": "Prep is rebuilt from scratch.",
+      "pic": "prep-icon-2024"
+    },
+    {
+      "at": "2024-04-05",
+      "title": "Trying Nutrient",
+      "words": "A name that lasted a moment. Its three discs are still the icon.",
+      "pic": "nutrient-icon-2024"
+    },
+    {
+      "at": "2024-07-11",
+      "title": "NutrientKit",
+      "words": "A new name, and the three discs stay.",
+      "era": "NutrientKit"
+    },
+    {
+      "at": "2024-10-08",
+      "until": "2024-12-03",
+      "title": "A break",
+      "kind": "break"
+    },
+    {
+      "at": "2025-02-16",
+      "title": "NutriKit",
+      "words": "The name it has now, and the code of today.",
+      "era": "NutriKit"
+    },
+    {
+      "at": "2025-03-14",
+      "title": "First TestFlight build",
+      "words": "The first one other people could install."
+    },
+    {
+      "at": "2025-10-19",
+      "title": "Full speed",
+      "words": "The discs turn to glass, and the pace picks up.",
+      "pic": "nutrikit-icon-2026"
+    },
+    {
+      "at": "2026-02-02",
+      "title": "AI joins in",
+      "words": "It starts to read food from photos, words and voice."
+    },
+    {
+      "at": "2026-09-24",
+      "title": "The assistant",
+      "words": "Ask it anything about your food. It answers with figures and sources."
+    },
+    {
+      "at": "2026-12-13",
+      "title": "On the App Store",
+      "words": "Version 1.0, as a soft launch.",
+      "big": true
+    },
+    {
+      "at": "2026-12-28",
+      "title": "1.0.3",
+      "words": "The third update since the launch."
+    },
+    {
+      "title": "The hard launch",
+      "words": "The day I tell everyone.",
+      "kind": "next"
+    }
+  ],
+  "brand": {
+    "intro": "Six years, five names and a lot of icons. These are the ones that survived.",
+    "names": [
+      {
+        "name": "Kalory",
+        "pic": "kalory-icon-2020",
+        "when": "2020"
+      },
+      {
+        "name": "Prep",
+        "pic": "prep-icon-2021",
+        "when": "2021"
+      },
+      {
+        "name": "Prep",
+        "pic": "prep-icon-2023",
+        "when": "2023"
+      },
+      {
+        "name": "A statue, tried",
+        "pic": "prep-icon-try-statue-2023",
+        "when": "2023"
+      },
+      {
+        "name": "A calculator, tried",
+        "pic": "prep-icon-try-calculator-2023",
+        "when": "2023"
+      },
+      {
+        "name": "Prep",
+        "pic": "prep-icon-2024",
+        "when": "2024"
+      },
+      {
+        "name": "Nutrient, tried",
+        "pic": "nutrient-icon-2024",
+        "when": "2024"
+      },
+      {
+        "name": "NutriKit",
+        "pic": "nutrikit-icon-2026",
+        "when": "today",
+        "picked": true
+      }
+    ],
+    "colours": [
+      "#7C3AED",
+      "#FBBF24",
+      "#5B9E9A",
+      "#F6F3EC"
+    ],
+    "pictures": [
+      {
+        "src": "kalory-map",
+        "words": "Kalory’s screens, planned as a map in November 2020"
+      },
+      {
+        "src": "prep-design-2021",
+        "words": "The day page of Prep, drawn in July 2021"
+      },
+      {
+        "src": "prep-screen-2023",
+        "words": "Prep, rebuilt, on an iPad in July 2023"
+      },
+      {
+        "src": "cards-2024",
+        "words": "NutrientKit’s summary cards, August 2024"
+      },
+      {
+        "src": "home-2024",
+        "words": "NutrientKit’s day page, December 2024"
+      },
+      {
+        "src": "being-made-2024",
+        "words": "The number pad being made, December 2024"
+      },
+      {
+        "src": "day-2025-03",
+        "words": "NutriKit in its first weeks, March 2025"
+      },
+      {
+        "src": "day-2025-04",
+        "words": "The day page with graphs, April 2025"
+      },
+      {
+        "src": "day-2025-07",
+        "words": "The day page in July 2025"
+      },
+      {
+        "src": "day-2025-09",
+        "words": "In the dark, September 2025"
+      },
+      {
+        "src": "day-2025-11",
+        "words": "The new look, November 2025"
+      }
+    ]
+  }
+}

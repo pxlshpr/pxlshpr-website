@@ -1,0 +1,182 @@
+{
+  "name": "Baranki",
+  "order": 6,
+  "hue": "#2DD4BF",
+  "deep": "#0A3436",
+  "stage": 2,
+  "status": "First testers next",
+  "line": "Sheep first.",
+  "about": "Health for pilots. It notices your flights by itself, from taxi to touchdown. Next it learns how you slept, and says in a second whether you are good to go, or when you will be. Every rule will come with the study behind it, and you can change it.",
+  "links": {},
+  "shots": [],
+  "timeline": [
+    {
+      "at": "2026-12-27",
+      "title": "The first words",
+      "words": "A pilot friend had an idea. Asked for at six minutes past five in the afternoon."
+    },
+    {
+      "at": "2026-12-27",
+      "title": "Airworthy",
+      "words": "A stand-in name, so the building could start.",
+      "era": "Airworthy",
+      "pic": "icon-first"
+    },
+    {
+      "at": "2026-12-27",
+      "title": "Now called Baranki",
+      "words": "Polish for little sheep. Picked from five the same evening.",
+      "era": "Baranki"
+    },
+    {
+      "at": "2026-12-28",
+      "title": "It notices flights",
+      "words": "From taxi to touchdown, by itself."
+    },
+    {
+      "at": "2026-12-28",
+      "title": "Handed to Apple",
+      "words": "The first test build, thirteen hours after the first words."
+    },
+    {
+      "title": "How you slept",
+      "words": "From Apple Health.",
+      "kind": "next"
+    },
+    {
+      "title": "How tired you are",
+      "words": "And when to fly next.",
+      "kind": "next"
+    },
+    {
+      "title": "On the Apple Watch",
+      "kind": "next"
+    },
+    {
+      "title": "On the App Store",
+      "kind": "next"
+    }
+  ],
+  "began": {
+    "at": "2026-12-27T17:06",
+    "words": "One long message, spoken out loud, after a talk with a friend who flies. This is what it asked for.",
+    "points": [
+      {
+        "title": "Flights that log themselves",
+        "words": "From taxi to touchdown, by the phone’s own sensors. Nothing to type in.",
+        "now": "done"
+      },
+      {
+        "title": "A name and a face",
+        "words": "Five names on the table by the evening, and one picked.",
+        "now": "done"
+      },
+      {
+        "title": "How tired you are",
+        "words": "Body and mind, worked out from your flights, your sleep and the research.",
+        "now": "doing"
+      },
+      {
+        "title": "When to fly next",
+        "words": "How long a break you need first.",
+        "now": "doing"
+      },
+      {
+        "title": "Rules you can change",
+        "words": "Every figure says where it comes from. Go by the industry’s, by newer research, or by your own.",
+        "now": "doing"
+      },
+      {
+        "title": "What your body says",
+        "words": "Sleep and more from Apple Health, and from a watch if you wear one.",
+        "now": "doing"
+      },
+      {
+        "title": "Seaplanes first",
+        "words": "Low, short hops to begin with, airliners after. It sits beside the flight bag pilots already use.",
+        "now": "doing"
+      },
+      {
+        "title": "The same on every device",
+        "words": "Saved, and in step.",
+        "now": "doing"
+      },
+      {
+        "title": "One look is enough",
+        "words": "Everything at a glance, asking almost nothing of you, with the detail a tap away.",
+        "now": "later"
+      }
+    ]
+  },
+  "brand": {
+    "intro": "Before any person dared to fly, a sheep went up: Versailles, 1783, for eight minutes. So the app is built round a sheep, and the sheep is you.",
+    "said": "ba-RAN-kee",
+    "names": [
+      {
+        "name": "Baranki",
+        "line": "Sheep first.",
+        "words": "Polish: little sheep, and small white clouds",
+        "bg": "#16233F",
+        "fg": "#FFC7A1",
+        "picked": true
+      },
+      {
+        "name": "Maranga",
+        "line": "Don’t nod off.",
+        "words": "A seabird with a captain’s cap",
+        "bg": "#33231E",
+        "fg": "#6CC4B0"
+      },
+      {
+        "name": "Nakai",
+        "line": "Your own weather.",
+        "words": "An old calendar of 27 weathers",
+        "bg": "#FFF6E0",
+        "fg": "#123A47"
+      },
+      {
+        "name": "Vilu",
+        "line": "Float, then fly.",
+        "words": "The lagoon inside a reef",
+        "bg": "#16A0B4",
+        "fg": "#FFE9BC"
+      },
+      {
+        "name": "Volitans",
+        "line": "Fly high. Sleep deep.",
+        "words": "Latin: flying to and fro",
+        "bg": "#141E86",
+        "fg": "#FFC83A"
+      }
+    ],
+    "colours": [
+      "#16233F",
+      "#FFC7A1",
+      "#12A9A5",
+      "#FFFDF7"
+    ],
+    "film": "motion",
+    "pictures": [
+      {
+        "src": "day",
+        "words": "How it would work: four answers, four skies, one sheep"
+      },
+      {
+        "src": "night",
+        "words": "The same four in a dark cockpit"
+      },
+      {
+        "src": "names",
+        "words": "The five names, side by side"
+      },
+      {
+        "src": "brand",
+        "words": "The brand, from the clouds to the balloon"
+      },
+      {
+        "src": "look",
+        "words": "The look: type, colours and icons"
+      }
+    ]
+  }
+}

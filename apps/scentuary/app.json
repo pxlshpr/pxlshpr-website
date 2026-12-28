@@ -1,0 +1,153 @@
+{
+  "name": "Scentuary",
+  "order": 4,
+  "hue": "#FF9D8C",
+  "deep": "#44191C",
+  "stage": 3,
+  "status": "With a few testers",
+  "line": "Your scent, right now.",
+  "about": "Your perfume shelf as a table you can walk around. Take a photo of your bottles and they stand there in 3D, filled to the right level, with a word on which one to wear today and why.",
+  "links": {},
+  "testing": {
+    "open": false,
+    "words": "A handful of people have it. The next round will be open."
+  },
+  "shots": [],
+  "timeline": [
+    {
+      "at": "2026-12-05",
+      "title": "The first words",
+      "words": "Asked for at 8:51 in the morning. It had a project by 9:01."
+    },
+    {
+      "at": "2026-12-05",
+      "title": "Spritz",
+      "words": "An icon by 9:10, and bottles in 3D by 9:32.",
+      "era": "Spritz",
+      "pic": "cartoon3d"
+    },
+    {
+      "at": "2026-12-05",
+      "title": "Now called Scentuary",
+      "words": "Spritz was taken on the App Store. Renamed at 9:41.",
+      "era": "Scentuary",
+      "pic": "crop-icon"
+    },
+    {
+      "at": "2026-12-06",
+      "title": "A bottle you can hold",
+      "words": "Pick one up and turn it, and it answers your hand."
+    },
+    {
+      "at": "2026-12-22",
+      "title": "First TestFlight build",
+      "words": "For a few people first."
+    },
+    {
+      "title": "Open testing",
+      "kind": "next"
+    },
+    {
+      "title": "On the App Store",
+      "kind": "next"
+    }
+  ],
+  "began": {
+    "at": "2026-12-05T08:51",
+    "words": "One long message, spoken out loud. This is what it asked for.",
+    "points": [
+      {
+        "title": "Photograph your shelf",
+        "words": "A picture or two, and the collection fills itself in.",
+        "now": "done"
+      },
+      {
+        "title": "What to wear now",
+        "words": "An answer each time you open it, and a few others to choose from.",
+        "now": "done"
+      },
+      {
+        "title": "A table of bottles",
+        "words": "Your collection in 3D, as long as it needs to be. Walk around it, and come closer.",
+        "now": "done"
+      },
+      {
+        "title": "Bottles like the real ones",
+        "words": "The shape, the cap, the colour and the label.",
+        "now": "done"
+      },
+      {
+        "title": "How much is left",
+        "words": "The liquid stands at its real level.",
+        "now": "done"
+      },
+      {
+        "title": "Pick one up",
+        "words": "It rises as the room falls away, and turns in your hand.",
+        "now": "done"
+      },
+      {
+        "title": "Ask it anything",
+        "words": "Which one for a party, or what eau de parfum means. It explains without talking down.",
+        "now": "done"
+      },
+      {
+        "title": "As little AI as possible",
+        "words": "A catalogue first. AI only fills the gaps.",
+        "now": "done"
+      },
+      {
+        "title": "Pink, and playful",
+        "words": "With other colours for whoever wants them.",
+        "now": "done"
+      },
+      {
+        "title": "A fair price",
+        "words": "As low as it can go without ever running at a loss.",
+        "now": "doing"
+      }
+    ]
+  },
+  "brand": {
+    "intro": "Three directions, and then the winner again until it filled its square.",
+    "names": [
+      {
+        "name": "Cartoon",
+        "pic": "cartoon3d"
+      },
+      {
+        "name": "Scent planet",
+        "pic": "wildcard"
+      },
+      {
+        "name": "Crystal",
+        "pic": "abstract"
+      },
+      {
+        "name": "Crystal, closer",
+        "pic": "crop-icon",
+        "picked": true
+      }
+    ],
+    "colours": [
+      "#E88A9A",
+      "#F6D9D4",
+      "#B9A3D9",
+      "#D9A85B"
+    ],
+    "pictures": [
+      {
+        "src": "first-three",
+        "words": "The first three, at every size they would be seen"
+      },
+      {
+        "src": "zoom",
+        "words": "Closer: too much of a good thing on the right"
+      },
+      {
+        "src": "crop",
+        "words": "The last three. The right one won."
+      }
+    ]
+  }
+}

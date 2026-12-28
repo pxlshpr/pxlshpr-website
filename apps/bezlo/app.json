@@ -1,0 +1,69 @@
+{
+  "name": "Bezlo",
+  "order": 3,
+  "hue": "#7DB2FF",
+  "deep": "#10264F",
+  "stage": 3,
+  "status": "In testing",
+  "line": "Your screen recordings, in a real device.",
+  "about": "Drop in a screenshot or a recording and get it back in a real iPhone, iPad or Mac, flat or turning in 3D, cut to the beat, with captions. It made the videos for the other apps on this page.",
+  "links": {
+    "testflight": "https://testflight.apple.com/join/nBUzsyj1"
+  },
+  "testing": {
+    "open": true
+  },
+  "shots": [],
+  "timeline": [
+    {
+      "at": "2026-05-13",
+      "title": "FrameKit",
+      "words": "From nothing to a working app in one afternoon.",
+      "era": "FrameKit"
+    },
+    {
+      "at": "2026-05-15",
+      "title": "It goes 3D",
+      "words": "The phone turns, and a camera moves round it."
+    },
+    {
+      "at": "2026-06-03",
+      "title": "Now called Bezlo",
+      "words": "New name, new icon, and the first TestFlight build on the same day.",
+      "era": "Bezlo"
+    },
+    {
+      "at": "2026-09-10",
+      "title": "Captions",
+      "words": "Words that land on the beat."
+    },
+    {
+      "at": "2026-10-10",
+      "title": "A video editor",
+      "words": "Cuts, looks and fades, from the first clip to the finished film."
+    },
+    {
+      "at": "2026-10-15",
+      "title": "The latest test build",
+      "words": "Open to anyone with the link."
+    },
+    {
+      "at": "2026-11-15",
+      "title": "Two videos at once",
+      "words": "One over the other: plain, framed, or on the 3D phone."
+    },
+    {
+      "title": "On the App Store",
+      "kind": "next"
+    }
+  ],
+  "brand": {
+    "names": [],
+    "colours": [
+      "#1F6FEB",
+      "#1B2735",
+      "#FFFFFF"
+    ],
+    "pictures": []
+  }
+}

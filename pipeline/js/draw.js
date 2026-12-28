@@ -1,17 +1,17 @@
 // Everything on the page is drawn from a handful of parts: the pixels off the
-// pxlshpr logo (with eyes), dither instead of gradients, dotted pipes, a phone,
-// and the logo's cursor, which is always you.
+// pxlshpr ship (with eyes), dither instead of gradients, dotted pipes, a phone,
+// and the cursor, which is always you.
 
 export const PX = { purple: '#C084FC', pink: '#F472B6', orange: '#FB923C', teal: '#2DD4BF', gold: '#FBBF24' };
 export const DEEP = { purple: '#5B3799', pink: '#7E2C63', orange: '#7D4320', teal: '#18585A', gold: '#644B12' }; // to sit under pale words
 export const INK = '#1F1235';
 export const WHITE = '#FFFFFF';
 
-// The ten pixels of the logo, in its own 190 x 190 box (22 wide, 4 radius).
+// The ten pixels, lined up as a small ship: two engines a side, the wings, and the nose last.
 export const LOGO = [
-  { x: 40, y: 45, c: 'purple' }, { x: 67, y: 45, c: 'pink' }, { x: 94, y: 45, c: 'orange' },
-  { x: 40, y: 72, c: 'pink' }, { x: 67, y: 72, c: 'teal' }, { x: 94, y: 72, c: 'purple' }, { x: 121, y: 72, c: 'pink' },
-  { x: 67, y: 99, c: 'orange' }, { x: 94, y: 99, c: 'pink' }, { x: 121, y: 99, c: 'teal' },
+  { x: 29, y: 99, c: 'purple' }, { x: 56, y: 99, c: 'pink' }, { x: 110, y: 99, c: 'orange' }, { x: 137, y: 99, c: 'pink' },
+  { x: 83, y: 72, c: 'teal' }, { x: 56, y: 72, c: 'purple' }, { x: 110, y: 72, c: 'pink' },
+  { x: 29, y: 72, c: 'orange' }, { x: 137, y: 72, c: 'pink' }, { x: 83, y: 45, c: 'teal' },
 ];
 export const LOGO_BOX = { x: 40, y: 45, w: 108, h: 116 }; // pixels and cursor together
 

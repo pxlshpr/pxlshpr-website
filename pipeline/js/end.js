@@ -1,5 +1,5 @@
-// The ending: the ten come home and make the logo again. You get the last click.
-import { PX, LOGO, INK, clamp, lerp, ease, part, critter, cursor, blinkAt } from './draw.js';
+// The ending: the ten come home, make a ship and light its engines. Tap one and it jumps.
+import { PX, LOGO, INK, clamp, lerp, ease, part, critter, blinkAt } from './draw.js';
 import { scene, still } from './scene.js';
 
 export function initEnd(host) {
@@ -14,7 +14,8 @@ export function initEnd(host) {
       let lx = Math.sin(T * .6 + i) * .3, ly = 0; if (eye) { const dx = eye[0] - X, dy = eye[1] - Y, d = Math.hypot(dx, dy) || 1, k = clamp(d / 40); lx = dx / d * k; ly = dy / d * k; } else if (go > 0 && go < 1) ly = -1;
       critter(g, X, Y, S, PX[LOGO[i].c], { mood: go <= 0 ? 'sleep' : go < 1 || up ? 'wow' : t > 2.1 && t < 4 ? 'happy' : 'ok', lx, ly, blink: go <= 0 ? 0 : blinkAt(T, i), sq: press * .2 + (land > 0 && land < 1 ? Math.sin(land * Math.PI) * .18 : 0), rot: Math.sin(go * Math.PI) * (i % 2 ? .22 : -.22) });
     }
-    const inn = ease.out(part(t, 1.45, 1.95)); if (inn > 0) { const x = CX + (109.6 - 94) * K, y = TOP + (100.8 - 45) * K; cursor(g, lerp(x + 190, x, inn), lerp(y + 150, y, inn), 60 * K, { press, rim: C.ground }); }
+    // the engines: small squares of fire under the four at the bottom
+    const lit = part(t, 1.7, 2.3); if (lit > 0) for (let i = 0; i < 4; i++) { const [x, y] = spot(i), w = 22 * K, n = 2 + Math.floor((Math.sin(T * 13 + i * 2.1) + 1) * 1.4); for (let j = 0; j < n; j++) { const u = w * (.62 - j * .15) * lit; g.fillStyle = j % 2 ? PX.orange : PX.gold; g.fillRect(x - u / 2, y + w / 2 + 5 + j * 9, u, 7); } }
   }, { max: 1.6, seen: () => { if (t < 0) t = 0; } });
   const where = e => { const b = host.getBoundingClientRect(); return [(e.clientX - b.left - left) / zoom, (e.clientY - b.top) / zoom]; };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') eye = where(e); }, { passive: true });

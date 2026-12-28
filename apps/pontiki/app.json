@@ -1,0 +1,191 @@
+{
+  "name": "Pontiki",
+  "order": 5,
+  "hue": "#FFCE32",
+  "deep": "#362709",
+  "stage": 2,
+  "status": "Being built",
+  "line": "Wake the mouse.",
+  "about": "It watches you do your exercises through the camera, counts what counts, and tells you what to do next. Show it a new move once, or just describe it, and it can guide you through that one too.",
+  "links": {},
+  "shots": [],
+  "timeline": [
+    {
+      "at": "2026-12-26",
+      "title": "The first words",
+      "words": "Asked for just before nine in the evening."
+    },
+    {
+      "at": "2026-12-26",
+      "title": "Tendril",
+      "words": "A stand-in name and icon, so the building could start.",
+      "era": "Tendril",
+      "pic": "icon-first"
+    },
+    {
+      "at": "2026-12-26",
+      "title": "Now called Pontiki",
+      "words": "Greek for mouse, and for a muscle when it bunches up. Picked from five.",
+      "era": "Pontiki"
+    },
+    {
+      "at": "2026-12-26",
+      "title": "On my phone",
+      "words": "The first build, the same night. It counted ten out of ten."
+    },
+    {
+      "at": "2026-12-27",
+      "title": "Twelve builds in a day",
+      "words": "It learns from a film, reads small movements, and sits when you sit."
+    },
+    {
+      "at": "2026-12-28",
+      "title": "Circles",
+      "words": "Wrists, arms, legs and heads that go round, both ways."
+    },
+    {
+      "title": "AI looks at your film",
+      "words": "So that a new move is right the first time.",
+      "kind": "next"
+    },
+    {
+      "title": "For physios and their clients",
+      "kind": "next"
+    },
+    {
+      "title": "First testers",
+      "kind": "next"
+    },
+    {
+      "title": "On the App Store",
+      "kind": "next"
+    }
+  ],
+  "began": {
+    "at": "2026-12-26T20:57",
+    "words": "One long message, spoken out loud. This is what it asked for.",
+    "points": [
+      {
+        "title": "Exercises you make yourself",
+        "words": "Describe a move, or film yourself doing it once. No fixed library to pick from.",
+        "now": "done"
+      },
+      {
+        "title": "A language for movement",
+        "words": "Every exercise is written down as angles, holds and counts, so one engine can follow any of them.",
+        "now": "done"
+      },
+      {
+        "title": "It watches and counts",
+        "words": "Lines over your arms as you move, and only what was done right is counted.",
+        "now": "done"
+      },
+      {
+        "title": "Room to be human",
+        "words": "A green zone and a red one. How strict it is belongs to the exercise.",
+        "now": "done"
+      },
+      {
+        "title": "Routines",
+        "words": "Reps, sets and holds, one exercise after the other.",
+        "now": "done"
+      },
+      {
+        "title": "Sound while you move",
+        "words": "So that you don’t have to look at the screen.",
+        "now": "done"
+      },
+      {
+        "title": "Physios and their clients",
+        "words": "A physio records the exercises and sends them. The client does them, and chooses what to share back.",
+        "now": "doing"
+      },
+      {
+        "title": "Two ways to pay",
+        "words": "One for people who exercise, one for professionals.",
+        "now": "doing"
+      },
+      {
+        "title": "Safety limits",
+        "words": "A warning before you go where you shouldn’t.",
+        "now": "later"
+      },
+      {
+        "title": "Tips on form",
+        "words": "And where to put the phone to see you better.",
+        "now": "later"
+      },
+      {
+        "title": "Exercises from everyone",
+        "words": "Shared, and voted up or down.",
+        "now": "later"
+      }
+    ]
+  },
+  "brand": {
+    "intro": "Five names, each drawn as if it had won. The mouse won.",
+    "said": "pon-TEE-kee",
+    "names": [
+      {
+        "name": "Pontiki",
+        "line": "Wake the mouse.",
+        "words": "Greek: mouse, and the biceps when flexed",
+        "bg": "#FFCE32",
+        "fg": "#1A1310",
+        "picked": true
+      },
+      {
+        "name": "Krata",
+        "line": "Hold on.",
+        "words": "Greek: hold it",
+        "bg": "#2438F5",
+        "fg": "#F5F2E8"
+      },
+      {
+        "name": "Palami",
+        "line": "Give me five.",
+        "words": "Greek: the palm of the hand",
+        "bg": "#F2542D",
+        "fg": "#FFF1E0"
+      },
+      {
+        "name": "Kinisi",
+        "line": "You move. It sees.",
+        "words": "Greek: movement",
+        "bg": "#0C0D0E",
+        "fg": "#C6FF2B"
+      },
+      {
+        "name": "Sarx",
+        "line": "Respect the flesh.",
+        "words": "Greek: flesh",
+        "bg": "#33050D",
+        "fg": "#FBEBDD"
+      }
+    ],
+    "colours": [
+      "#FFCE32",
+      "#1A1310",
+      "#FFF5DC",
+      "#FF5F87"
+    ],
+    "pictures": [
+      {
+        "src": "names",
+        "words": "The five names, drawn"
+      },
+      {
+        "src": "brand",
+        "words": "The winner, tried on a phone, a lock screen and a poster"
+      },
+      {
+        "src": "app",
+        "words": "The mouse in the app, from asleep to awake"
+      },
+      {
+        "src": "pages",
+        "words": "The first pages"
+      }
+    ]
+  }
+}
