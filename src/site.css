@@ -222,7 +222,7 @@ HUES
 .sides { display: flex; justify-content: space-between; gap: 16px; width: min(330px, 100%); font-weight: 500; font-size: 14px; line-height: 1.25; } .sides b { font-weight: 500; } .sides b:last-child { text-align: right; }
 .versus .about { max-width: 38ch; font-size: 16px; line-height: 1.4; } .versus .picks input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; } .versus .picks { gap: 5px; } .versus .picks label { padding: 0 9px; font-size: 15px; white-space: nowrap; } .versus.icon .sides { width: 230px; }
 .versus .picks label:has(:focus-visible) { outline: 3px solid var(--pink); outline-offset: 2px; }
-@media (min-width: 900px) { .pairs { grid-template-columns: auto 1fr; justify-content: start; } }
+@media (min-width: 900px) { .pairs { grid-template-columns: repeat(auto-fill, 352px); } }
 
 .began { margin-top: 24px; border-radius: 18px; background: var(--panel); }
 .began header { padding: 14px 18px 12px; border-bottom: 2px solid var(--line); font-size: 15px; line-height: 1.35; }

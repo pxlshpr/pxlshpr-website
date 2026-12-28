@@ -13,6 +13,7 @@ commit message (a pre-push hook looks for private words; if it is missing in a c
     (no date). Only what is really planned.
   - `began`: what the first message asked for, as short `points` (`now`: done, doing, later), never the message itself.
   - `versus`: pictures of then and now with a line to pull across (`pairs`, each with one `now` and one or more `then`, all of one shape).
+    A pair may carry a `link` (`words`, `url`), a button under it: the assistant's goes to getnutrikit.app/assistant, where its chats play.
   - `brand`: `names` that were tried (`picked: true` on the one), `colours`, `pictures`. `links.store`, `links.testflight` with
     `testing.open: true` when anyone can join.
 - **An app's own website here:** `apps/<id>/website/` goes up as it is at `/<id>`, and the app's page moves to `/<id>/journey`.

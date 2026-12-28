@@ -215,6 +215,25 @@
             "words": "Everything pulled closer together. The rings came after this one."
           }
         ]
+      },
+      {
+        "title": "The assistant",
+        "now": {
+          "src": "now-assistant",
+          "when": "NutriKit, today"
+        },
+        "then": [
+          {
+            "src": "then-assistant-2026-12",
+            "tab": "2026",
+            "when": "NutriKit, mid December 2026",
+            "words": "A teaspoon of peanut butter, weighed as a tablespoon. When it gets something wrong I fix it, play the same chat again, and keep both."
+          }
+        ],
+        "link": {
+          "words": "Watch them play",
+          "url": "https://getnutrikit.app/assistant"
+        }
       }
     ]
   },

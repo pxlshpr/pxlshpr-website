@@ -117,7 +117,7 @@ const versus = (id, p, i) => { const f = p.then[0], src = x => `/${id}/${x.src}.
   ${p.then.length > 1 ? `<div class="picks" role="radiogroup" aria-label="Which one to compare">${p.then.map((x, n) => `<label class="tint"><input type="radio" name="then-${i}" data-src="${src(x)}" data-when="${esc(x.when)}" data-words="${esc(x.words)}"${n ? '' : ' checked'}><span>${esc(x.tab)}</span></label>`).join('')}</div>` : ''}
   <div class="pane">${pic(id, p.now.src, p.now.when, ' draggable="false"')}${pic(id, f.src, f.when, ' class="old" draggable="false"')}<div class="pull" aria-hidden="true"><img src="${line}" alt=""><img src="/ship/ship.svg" alt="" width="45" height="48"></div></div>
   <input type="range" min="0" max="100" value="50" aria-label="${esc(p.title)}: how much of then, and how much of now">
-  <div class="sides"><b class="when" aria-live="polite">${esc(f.when)}</b><b>${esc(p.now.when)}</b></div><p class="about">${esc(f.words)}</p></div>`; };
+  <div class="sides"><b class="when" aria-live="polite">${esc(f.when)}</b><b>${esc(p.now.when)}</b></div><p class="about">${esc(f.words)}</p>${p.link ? `<div class="gos"><a class="go second tint" href="${p.link.url}">${esc(p.link.words)}</a></div>` : ''}</div>`; };
 const line = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 8 8" preserveAspectRatio="none"><path fill="#1F1235" d="M0 0h8v8H0z"/><path fill="#fff" d="M2 0h4v8H2z"/></svg>');
 const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const when = d => { const [y, m, n] = d.slice(0, 10).split('-').map(Number); return n ? `${n} ${MONTH[m - 1].slice(0, 3)} ${y}` : `${MONTH[m - 1]} ${y}`; };
