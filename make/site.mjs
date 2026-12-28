@@ -77,7 +77,7 @@ ${bar('#me', 'Who I am')}
   <div class="apps">
   <a class="app wide hue c-${big.id}" href="/${big.id}" data-app="${big.id}"><div><img class="icon" src="/${big.id}/icon.webp" alt="" width="76" height="76"><h3>${esc(big.name)}</h3><p>${esc(big.line)}</p><div class="stand">${pips(big.stage)}<b>${esc(big.status)}</b></div></div><img class="crew" src="${crew(big.hue)}" data-asleep="${crew(big.hue, false)}" alt=""><div class="shot">${pic(big.id, big.shots[0].src, big.shots[0].alt)}</div></a>
   ${apps.slice(1).map(tile).join('\n  ')}
-  ${apps.length % 2 ? '' : '<a class="app yours" href="#me"><h3>The next one</h3><p>Maybe it’s yours. Tell me about it.</p></a>'}
+  ${apps.length % 2 ? '' : '<a class="app yours" href="/idea"><h3>The next one</h3><p>Maybe it’s yours. Tell me about it.</p></a>'}
   </div>
   <div class="key soft"><span><img src="${crew('#C084FC')}" alt="">worked on today</span><span><img src="${crew('#D5CAEE', false)}" alt="">having a rest</span></div>
 </div></section>
@@ -107,7 +107,7 @@ ${bar('#me', 'Who I am')}
   <h2>Hi, I’m Ahmed</h2>
   <p>Ahmed Ragheb Khalaf, user experience designer and engineer. I have a degree in software engineering from the University of Western Australia, and these days I make iOS apps.</p>
   <p>I care most about the part you feel: how a sheet follows your thumb, what a button does before you let go. pxlshpr is short for pixel shipper.</p>
-  <div class="gos"><a class="go" href="https://instagram.com/ahmdrghb">Say hello on Instagram</a><a class="go second tint" href="https://github.com/pxlshpr">GitHub</a></div>
+  <div class="gos"><a class="go" href="/idea">Tell me your idea</a><a class="go second tint" href="https://instagram.com/ahmdrghb">Instagram</a><a class="go second tint" href="https://github.com/pxlshpr">GitHub</a></div>
 </div></section>
 ${end}` }));
 
@@ -174,7 +174,33 @@ ${bar('/#apps-list', 'All apps', true)}
   <p>Anything that isn’t on this site shows up as “other things”, and stays there.</p></div></section>
 ${end}` }));
 
+/* ---- your idea ---- */
+const pick = (name, list, many) => `<div class="picks">${list.map(x => `<label class="tint"><input type="${many ? 'checkbox' : 'radio'}" name="${name}" value="${x}"><span>${x}</span></label>`).join('')}</div>`;
+const inks = ['#C084FC', '#F472B6', '#FF7A6B', '#FB923C', '#FBBF24', '#8FD14F', '#2DD4BF', '#7DB2FF'];
+put('idea/index.html', page({ title: 'Your idea', words: 'Got an app in mind? Tell me about it. A sentence is enough.', url: '/idea', script: facts + mod('idea.js'), body: `
+${bar('/#apps-list', 'All apps', true)}
+<main class="idea">
+<section class="sec first space" style="padding-top:92px"><div class="wrap"><h1>What’s your idea?</h1>
+  <p class="lead">Tell me about an app you wish existed. A sentence is enough. I read every one myself.</p></div>
+  <div class="pad" aria-hidden="true"><div class="cargo"><img class="tug" src="/ship/ship.svg" alt=""><i></i><img class="box" src="${crew('#C084FC', false)}" alt=""></div></div>
+</section>
+<section class="sec"><div class="wrap"><form novalidate>
+  <label class="field"><b>The idea</b><textarea name="idea" rows="5" maxlength="4000" required placeholder="An app that…"></textarea></label>
+  <fieldset><legend>Where would it live?</legend>${pick('where', ['iPhone', 'iPad', 'Apple Watch', 'Mac', 'The web', 'Not sure yet'], true)}</fieldset>
+  <fieldset><legend>How far is it?</legend>${pick('far', ['Just a thought', 'Notes or sketches', 'It exists already'])}</fieldset>
+  <fieldset><legend>Give it a colour</legend><div class="inks">${inks.map((c, i) => `<label><input type="radio" name="hue" value="${c}"${i ? '' : ' checked'} aria-label="Colour ${i + 1}"><img src="${crew(c)}" alt=""></label>`).join('')}</div></fieldset>
+  <label class="field"><b>Your name</b><input name="name" maxlength="80" autocomplete="name"></label>
+  <label class="field"><b>How can I reach you?</b><input name="reach" maxlength="120" required autocapitalize="off" placeholder="Email, Instagram or WhatsApp"></label>
+  <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+  <p class="oops" role="alert" hidden></p>
+  <button class="go" type="submit">Send it up</button>
+  <p class="soft">It goes to me and nobody else, so I can answer you. Ask me to delete it and I will.</p>
+</form>
+<div class="sent" tabindex="-1" hidden><h2>It’s on its way</h2><p class="lead"></p><blockquote></blockquote><div class="gos"><a class="go" href="/">See what I’m building</a><button class="go second tint" type="button">Tell me another</button></div></div>
+</div></section></main>
+${end}` }));
+
 /* ---- everything else as it is ---- */
 put('site.css', css); copy('src/js', 'js'); copy('src/fonts', 'fonts'); copy('src/ship', 'ship'); copy('src/face.webp', 'face.webp'); copy('src/og.png', 'og.png');
-for (const f of ['pipeline', 'flick', 'cctv', 'lazeez-wa', 'chunes-benchmarks', 'chunes-benchmarks2', 'nutrikit-benchmarks', 'pipeline-ten.svg', 'pipeline-ten-light.svg', 'flick-strip.svg', 'robots.txt', 'vercel.json']) if (has(f)) copy(f, f);
+for (const f of ['api', 'package.json', 'pipeline', 'flick', 'cctv', 'lazeez-wa', 'chunes-benchmarks', 'chunes-benchmarks2', 'nutrikit-benchmarks', 'pipeline-ten.svg', 'pipeline-ten-light.svg', 'flick-strip.svg', 'robots.txt', 'vercel.json']) if (has(f)) copy(f, f);
 console.log(`✓ ${apps.length} apps → ${path.relative(process.cwd(), out)}`);

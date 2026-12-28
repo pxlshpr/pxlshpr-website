@@ -223,6 +223,22 @@ dialog::backdrop { background: rgba(14, 6, 32, .88); }
 dialog img { width: 100%; border-radius: 14px; }
 dialog button { position: sticky; top: calc(10px + env(safe-area-inset-top)); z-index: 2; float: right; width: 46px; height: 46px; margin: 10px 10px -56px 0; border-radius: 11px; background: #1F1235; color: #fff; display: grid; place-items: center; }
 
+/* ---- Your idea ---- */
+.pad { height: 118px; margin-top: 18px; overflow: hidden; display: grid; place-items: center; }
+.cargo { display: flex; align-items: center; } .cargo .tug { width: 60px; height: 64px; rotate: 90deg; image-rendering: pixelated; order: 3; animation: hover 1.6s ease-in-out infinite alternate; }
+.cargo i { width: 26px; height: 4px; background: currentColor; opacity: .5; order: 2; } .cargo .box { width: 62px; height: 62px; }
+@keyframes hover { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+.idea form { display: grid; gap: 34px; max-width: 620px; } .idea form > * { min-width: 0; } .idea form[hidden] { display: none; }
+.idea .field b, .idea legend { display: block; padding: 0; margin-bottom: 11px; font: 620 27px/1 Handjet; } .idea fieldset { border: 0; padding: 0; margin: 0; }
+.idea textarea, .idea .field input { display: block; width: 100%; padding: 14px 15px; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); font: 400 17px/1.5 'Space Grotesk', sans-serif; resize: vertical; -webkit-appearance: none; appearance: none; }
+.idea textarea::placeholder, .idea .field input::placeholder { color: var(--soft); opacity: 1; } .idea :is(textarea, .field input):focus-visible { outline-offset: 0; border-radius: 12px; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; } .picks label { min-height: 46px; padding: 0 16px; display: grid; place-items: center; border-radius: 12px; cursor: pointer; font-weight: 500; -webkit-tap-highlight-color: transparent; }
+.idea :is(.picks, .inks) input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; } .picks label:has(:checked) { background: var(--ink); color: var(--ground); } .picks label:has(:checked)::before { display: none; }
+.idea :is(.picks, .inks) label:has(:focus-visible) { outline: 3px solid var(--pink); outline-offset: 2px; }
+.inks { display: flex; flex-wrap: wrap; gap: 6px; margin-left: -4px; } .inks label { position: relative; padding: 5px; border: 3px solid transparent; border-radius: 15px; cursor: pointer; } .inks label:has(:checked) { border-color: var(--ink); } .inks img { width: 36px; height: 36px; }
+.trap { position: absolute; left: -9999px; } .oops { padding: 14px 16px; border-radius: 12px; border: 2px solid var(--pink); } .idea form .go { justify-self: start; } .idea form .go[disabled] { opacity: .5; }
+.idea form > .soft { font-size: 15px; margin-top: -14px; } .sent { outline: 0; } .sent > * + * { margin-top: 16px; } .sent blockquote { margin: 22px 0 0; padding: 16px 18px; border-radius: 14px; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 620px; }
+
 /* ---- Flick, /pipeline, the end ---- */
 .strip { width: 100%; max-width: 440px; margin-top: 24px; }
 code.one { display: block; width: fit-content; max-width: 100%; margin-top: 18px; padding: 13px 16px; overflow-x: auto; border-radius: 12px; background: #1F1235; color: #F3EEFF; font: 500 14px/1.4 'JetBrains Mono', monospace; white-space: nowrap; }
