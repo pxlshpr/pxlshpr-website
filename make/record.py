@@ -6,6 +6,9 @@ lists (anything else is "other"), minutes of the day, and kinds from the short l
 No title, no message, no file name ever leaves this script.
 
     record.py OUT [--since YYYY-MM-DD]     the whole record again, or from that day on
+
+What was done on a day is a line of its own, written for the site: WORDS/<app>/<year>.txt,
+"MMDD the line" ("MMDD~ the line" while that day isn't over). a job on my Mac adds a day each night.
 """
 import json, os, re, subprocess, sys, time, datetime as dt
 from collections import defaultdict
@@ -15,6 +18,7 @@ DEV = HOME + '/Developer'
 KIT = HOME + '/Library/Application Support/Kit/server'
 OLD = os.environ.get('RECORD_OLD', HOME + '/.local/share/pxlshpr-site/record/old')
 STATE = os.environ.get('RECORD_STATE', HOME + '/.local/share/pxlshpr-site/record/state.json')
+WORDS = os.environ.get('RECORD_WORDS', HOME + '/.local/share/pxlshpr-site/words')
 
 # The apps the site lists. The first folder is the repo as it is now, `old` what it was before.
 APPS = {
@@ -25,7 +29,7 @@ APPS = {
     'pontiki': dict(dirs=['Pontiki'], names=['Pontiki', 'Tendril', 'physio-brand']),
     'baranki': dict(dirs=['Baranki'], names=['Baranki', 'Airworthy', 'pilot-brand']),
     'flick': dict(dirs=['Flick'], names=['Flick']),
-    'site': dict(dirs=['pxlshpr-website', 'pxlshpr-site-new', 'pipeline-share'], names=['pxlshpr-website', 'pxlshpr-site-new', 'pipeline-share']),
+    'site': dict(dirs=['pxlshpr-website', 'pxlshpr-site-new', 'pipeline-share'], names=['pxlshpr', 'pxlshpr-website', 'pxlshpr-site-new', 'pipeline-share']),
 }
 OTHER = 'other'
 NAME = {n.lower(): a for a, v in APPS.items() for n in v['names'] + [a]}
@@ -212,6 +216,15 @@ def write(out, folder):
     except Exception:
         days = {}
     months = defaultdict(dict)
+    said = defaultdict(lambda: defaultdict(dict))
+    for app in APPS:
+        for y in os.listdir(f'{WORDS}/{app}') if os.path.isdir(f'{WORDS}/{app}') else []:
+            for l in open(f'{WORDS}/{app}/{y}'):
+                x = re.match(r'(\d\d)(\d\d)~? (.+)', l)
+                if x and re.fullmatch(r'\d{4}\.txt', y):
+                    said[y[:4]][f'{y[:4]}-{x[1]}-{x[2]}'][app] = x[3].strip()
+    for y, v in said.items():
+        put(f'words-{y}.json', dict(sorted(v.items())))
     for d, v in out.items():
         days[d] = [v['t'], v['c']]
         months[d[:7]][d] = v['s']

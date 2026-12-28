@@ -158,16 +158,17 @@ ${end}
 }
 
 /* ---- the record ---- */
-put('record/index.html', page({ title: 'Proof of work', words: 'Every day of work since 2020: which app, from when to when, and what kind of work it was.', url: '/record', script: facts + mod('record.js'), body: `
+put('record/index.html', page({ title: 'Proof of work', words: 'Every day of work since 2020: which app, from when to when, and what got done.', url: '/record', script: facts + mod('record.js'), body: `
 ${bar('/#apps-list', 'All apps', true)}
 <section class="sec first space" style="padding-top:92px"><div class="wrap"><h1>Proof of work</h1>
-  <p class="lead">A square for every day, in the colours of the apps I was on. The brighter the square, the longer the day. Tap one to see it hour by hour.</p></div>
+  <p class="lead">A square for every day, in the colours of the apps I was on. The brighter the square, the longer the day. Tap one to see what I did that day.</p></div>
   <div class="years" id="years" tabindex="0" aria-label="Days of work, by year"></div>
   <div class="wrap"><div class="legend" id="legend"></div><div class="day" id="day" hidden></div><p class="soft" id="fresh" style="margin-top:14px;font-size:15px"></p></div>
 </section>
 <section class="sec"><div class="wrap"><h2>In numbers</h2><div class="tally" id="tally"></div></div></section>
 <section class="sec hue c-gold"><div class="wrap"><h2>How it keeps itself</h2>
-  <p>A small script looks every five minutes at when code was saved and when my chats with Claude were running. It writes down three things: which app, from when to when, and what kind of work. Nobody types any of it.</p>
+  <p>A small script looks every five minutes at when code was saved and when my chats with Claude were running. It writes down three things: which app, from when to when, and what kind of work.</p>
+  <p>Each night, Claude reads what was saved that day and writes one line for each app. It went back over every day since 2020 once, too. Today has only the kind of work until then.</p>
   <p>A bar is work going on, by me or by the chats I run. A dark dot in it is a moment I said something. Days before November 2026 only know when code was saved, so they have no dots.</p>
   <p>Anything that isn’t on this site shows up as “other things”, and stays there.</p></div></section>
 ${end}` }));
