@@ -31,7 +31,7 @@ APPS = {
     'kit': dict(dirs=['Kit'], names=['Kit', 'LifeKit', 'Tiller']),
     'plae': dict(dirs=['Plae'], names=['Plae', 'Vista']),
     'flick': dict(dirs=['Flick'], names=['Flick']),
-    'site': dict(dirs=['pxlshpr-website', 'pxlshpr-site-new', 'pipeline-share'], names=['pxlshpr', 'pxlshpr-website', 'pxlshpr-site-new', 'pipeline-share']),
+    'site': dict(dirs=['pxlshpr', 'pipeline-share'], names=['pxlshpr', 'pxlshpr-website', 'pxlshpr-site-new', 'pipeline-share']),
 }
 OTHER = 'other'
 NAME = {n.lower(): a for a, v in APPS.items() for n in v['names'] + [a]}
