@@ -98,6 +98,23 @@ def git_events(repo, app, since):
             yield p[0][:10], int(p[0][11:13]) * 60 + int(p[0][14:16]), app, kind(p[2])
 
 
+def bugs():
+    """Every crash and freeze worked on, once each: [day, app], for the game at the foot of the pages"""
+    got = {}
+    for app, v in APPS.items():
+        repos = [f'{DEV}/{d}' for d in v['dirs'] if os.path.isdir(f'{DEV}/{d}/.git')]
+        if v.get('old') and os.path.isdir(OLD):
+            repos += [f'{OLD}/{r}' for r in os.listdir(OLD) if r.endswith('.git') and re.match(v['old'], r, re.I)]
+        for r in repos:
+            o = subprocess.run(['git', '-C', r, 'log', '--all', '--format=%ad\x1f%s', '--date=format:%Y-%m-%d'], capture_output=True, text=True, errors='replace').stdout
+            for l in o.split('\n'):
+                d, _, s = l.partition('\x1f')
+                if re.search(r'\b(crash|hang|freez|froze|deadlock|watchdog)', s, re.I) and not re.match('merge', s, re.I):
+                    t = re.search(r'#(\d{3,})', s); k = (app, t[1] if t else s[:60].lower())
+                    got[k] = min(d, got.get(k, d))
+    return sorted([d, a] for (a, _), d in got.items())
+
+
 AUTO = re.compile(r'\s*(\[(Sent by|From|Handed)|From [0-9a-f]{8})')
 
 
@@ -250,4 +267,7 @@ if __name__ == '__main__':
     now = dt.datetime.now(); m = now.hour * 60 + now.minute
     on = sorted((s for s in out.get(now.date().isoformat(), {}).get('s', []) if s[0] != OTHER and s[2] >= m - 12), key=lambda s: -s[2])
     json.dump({'at': int(time.time() * 1000), 'on': [[s[0], s[3]] for s in on]}, open(os.path.join(a[0], 'now.json'), 'w'))
+    f = os.path.join(a[0], 'bugs.json')
+    if not since or not os.path.exists(f) or time.time() - os.path.getmtime(f) > 12 * 3600:
+        json.dump({'bugs': bugs()}, open(f, 'w'), separators=(',', ':'))
     print(len(out), 'days', round(time.time() - t, 1), 's')

@@ -32,3 +32,12 @@ export const said = s => { const d = date(s); return `${DAYS[d.getDay()]} ${d.ge
 export const ago = t => { const m = (Date.now() - new Date(t)) / 6e4, n = (v, w) => { v = Math.round(v); return `${v} ${w}${v === 1 ? '' : 's'} ago`; }; return m < 1.5 ? 'just now' : m < 90 ? n(m, 'minute') : m < 2160 ? n(m / 60, 'hour') : m < 86400 ? n(m / 1440, 'day') : n(m / 43800, 'month'); };
 export const and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l.at(-1);
 export const KIND = { crash: 'fixing a crash', start: 'starting something new', ship: 'getting a build out', fix: 'fixing', test: 'testing', fast: 'making it faster', look: 'design', words: 'words and pages', merge: 'putting work together', plan: 'planning', add: 'new features' };
+
+// At the foot of each page a bug goes about its business. Touch it, or the ship, or type "bug".
+const foot = document.querySelector('.end');
+if (foot) {
+  const bug = el('button', 'crawler'); bug.type = 'button'; bug.ariaLabel = 'A bug'; bug.append(Object.assign(new Image(), { alt: '', src: '/ship/bug.svg', width: 33, height: 24 })); foot.append(bug);
+  const go = () => import('./game.js').then(m => m.play()); let typed = '';
+  bug.onclick = go; foot.querySelector('.tow')?.addEventListener('click', go);
+  addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.key.length > 1) return; typed = (typed + e.key.toLowerCase()).slice(-3); if (typed === 'bug') go(); });
+}

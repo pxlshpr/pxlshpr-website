@@ -233,6 +233,23 @@ code.one { display: block; width: fit-content; max-width: 100%; margin-top: 18px
 .tow .pull { width: 60px; height: 64px; rotate: 90deg; margin-left: 12px; image-rendering: pixelated; } .tow i { width: 14px; height: 4px; background: currentColor; opacity: .5; margin: 0 -4px; }
 .tow .crate { width: 38px; height: 38px; }
 @keyframes tow { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+.crawler { position: absolute; left: 0; bottom: calc(2px + env(safe-area-inset-bottom)); width: 57px; height: 44px; padding: 10px 12px; animation: crawl 46s linear infinite; }
+.crawler img { width: 33px; height: 24px; image-rendering: pixelated; animation: scuttle .5s steps(2) infinite; }
+@keyframes crawl { 0% { transform: translateX(-60px); } 30%, 38% { transform: translateX(34vw); } 62%, 66% { transform: translateX(66vw); } 100% { transform: translateX(100vw); } }
+@keyframes scuttle { to { transform: translateY(-4px); } }
+dialog.game { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); border: 0; border-radius: 0; background: #0E0620; color: #F3EEFF; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+.game[open] { display: grid; grid-template-rows: 58px 1fr 50px; justify-items: center; }
+.game > * { width: 100%; max-width: 560px; }
+.game > header { display: flex; align-items: center; gap: 14px; padding: 0 6px 0 16px; }
+.game .score { font: 620 23px/1 Handjet; margin-right: auto; } .game .score b { font-weight: 620; font-size: 34px; color: #FBBF24; }
+.game .lives { display: flex; gap: 5px; } .game .lives img { width: 22px; height: 23px; border-radius: 0; image-rendering: pixelated; } .game .lives .lost { opacity: .2; }
+.game > header button { position: static; float: none; margin: 0; background: none; color: inherit; }
+.game .field { position: relative; min-height: 0; } .game canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.game .card { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); padding: 26px 20px 22px; border-radius: 18px; background: #2D1D4D; } .game .card[hidden] { display: none; }
+.game .card h2 { font-size: 48px; color: #F3EEFF; } .game .card p { margin-top: 12px; }
+.game .card button { position: relative; float: none; width: auto; height: auto; top: 0; margin: 0; border-radius: 12px; background: #F3EEFF; color: #1F1235; display: inline-flex; } .game .card button.second { background: none; color: #F3EEFF; }
+.game > footer { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font: 500 13px/1.3 'JetBrains Mono', monospace; color: #A99BCF; }
+.game > footer button { position: static; float: none; width: auto; height: 44px; margin: 0; padding: 0 2px; background: none; color: inherit; }
 .end p { margin-top: 26px; text-align: center; color: var(--soft); font-size: 15px; }
 .nextapp { display: grid; grid-template-columns: 76px 1fr; gap: 16px; align-items: center; text-decoration: none; } .nextapp img { width: 76px; height: 76px; border-radius: 18px; } .nextapp b { display: block; font: 620 46px/.9 Handjet; color: var(--head, var(--ink)); } .nextapp span { font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } .tow { margin: 0 auto; } }
