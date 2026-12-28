@@ -158,6 +158,66 @@
       "kind": "next"
     }
   ],
+  "versus": {
+    "words": "Kalory was a face that licks its lips and a map of screens. I have no picture of the app itself, so the day page starts with the first drawing I have, from when it was called Prep. Pull the line.",
+    "pairs": [
+      {
+        "title": "The icon",
+        "shape": "icon",
+        "now": {
+          "src": "nutrikit-icon-2026",
+          "when": "NutriKit, today"
+        },
+        "then": [
+          {
+            "src": "kalory-icon-2020",
+            "tab": "2020",
+            "when": "Kalory, November 2020",
+            "words": "One face for every meal. Now it is three discs of glass, for carbs, fats and protein."
+          }
+        ]
+      },
+      {
+        "title": "The day page",
+        "now": {
+          "src": "now-day",
+          "when": "NutriKit, today"
+        },
+        "then": [
+          {
+            "src": "then-2021",
+            "tab": "2021",
+            "when": "Prep, July 2021",
+            "words": "A drawing, before there was an app to match it. The hours between meals were on it already."
+          },
+          {
+            "src": "then-2024-12",
+            "tab": "2024",
+            "when": "NutrientKit, December 2024",
+            "words": "Four cards, one for each thing that counts, and nothing eaten yet."
+          },
+          {
+            "src": "then-2025-03",
+            "tab": "Mar ’25",
+            "when": "NutriKit, March 2025",
+            "words": "Its first weeks. Every food gets a picture and a bar of what it is made of."
+          },
+          {
+            "src": "then-2025-07",
+            "tab": "Jul ’25",
+            "when": "NutriKit, July 2025",
+            "words": "The day in big letters, and what is left to eat on every card."
+          },
+          {
+            "src": "then-2025-11",
+            "tab": "Nov ’25",
+            "when": "NutriKit, November 2025",
+            "words": "Everything pulled closer together. The rings came after this one."
+          }
+        ]
+      }
+    ]
+  },
   "brand": {
     "intro": "Six years, five names and a lot of icons. These are the ones that survived.",
     "names": [

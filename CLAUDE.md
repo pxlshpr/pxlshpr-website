@@ -12,6 +12,7 @@ commit message (a pre-push hook looks for private words; if it is missing in a c
   - `timeline`: in order of `at`. `era` marks a new name, `kind: "break"` with `until` a pause, `kind: "next"` what is planned
     (no date). Only what is really planned.
   - `began`: what the first message asked for, as short `points` (`now`: done, doing, later), never the message itself.
+  - `versus`: pictures of then and now with a line to pull across (`pairs`, each with one `now` and one or more `then`, all of one shape).
   - `brand`: `names` that were tried (`picked: true` on the one), `colours`, `pictures`. `links.store`, `links.testflight` with
     `testing.open: true` when anyone can join.
 - **The record** (`make/record.py`) runs every 5 minutes on my Mac and writes JSON to the branch `live`; the pages read it from

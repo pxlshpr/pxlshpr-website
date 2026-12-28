@@ -193,6 +193,18 @@ HUES
 .rail > * { flex: none; scroll-snap-align: start; }
 .shots img { height: min(66vh, 520px); width: auto; border-radius: 22px; }
 
+.pairs { display: grid; gap: 52px 64px; margin-top: 30px; } .versus > * + * { margin-top: 14px; }
+.pane { --at: 50%; position: relative; width: min(330px, 100%); overflow: hidden; border-radius: 13% / 6%; touch-action: pan-y; cursor: ew-resize; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.versus.icon .pane { width: min(230px, 100%); border-radius: 23%; }
+.pane > img { width: 100%; pointer-events: none; } .pane .old { position: absolute; inset: 0; height: 100%; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.pull { pointer-events: none; } .pane .pull { position: absolute; top: 0; bottom: 0; left: var(--at); width: 0; }
+.pane .pull img { position: absolute; max-width: none; } .pane .pull img:first-child { top: 0; left: -4px; width: 8px; height: 100%; } .pane .pull img:last-child { top: 50%; left: -30px; width: 60px; height: 64px; margin-top: -32px; image-rendering: pixelated; }
+.versus input[type=range] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; } .versus:has([type=range]:focus-visible) .pane { outline: 3px solid var(--pink); outline-offset: 3px; }
+.sides { display: flex; justify-content: space-between; gap: 16px; width: min(330px, 100%); font-weight: 500; font-size: 14px; line-height: 1.25; } .sides b { font-weight: 500; } .sides b:last-child { text-align: right; }
+.versus .about { max-width: 38ch; font-size: 16px; line-height: 1.4; } .versus .picks input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; } .versus .picks { gap: 5px; } .versus .picks label { padding: 0 9px; font-size: 15px; white-space: nowrap; } .versus.icon .sides { width: 230px; }
+.versus .picks label:has(:focus-visible) { outline: 3px solid var(--pink); outline-offset: 2px; }
+@media (min-width: 900px) { .pairs { grid-template-columns: auto 1fr; justify-content: start; } }
+
 .began { margin-top: 24px; border-radius: 18px; background: var(--panel); }
 .began header { padding: 14px 18px 12px; border-bottom: 2px solid var(--line); font-size: 15px; line-height: 1.35; }
 .began header b { display: block; font: 620 25px/1.05 Handjet; }
