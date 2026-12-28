@@ -203,8 +203,8 @@ export class Line {
 }
 
 // Finding each other -------------------------------------------------------------------------------------------------------------------------
-/** From here to where the two can talk. */
-const SOON = 10_000;
+/** From here to where the two can talk. Somebody may have to say first that this browser is allowed onto the network. */
+const SOON = 20_000;
 
 /** The one who shows the code, or who waits for the other to come back. `line` comes when they have; `stop` when nobody is to any more. */
 export async function host({ code, again, device, addresses, at = MEETING, pulse = true }) {

@@ -26,17 +26,25 @@ const order = o => { buzz(); tell('order', { order: o }); }, ask = (what, more) 
 const buzz = () => navigator.vibrate?.(8);
 
 const kept = { get again() { const a = sessionStorage.getItem('again'); return a ? from64(a) : null; }, set again(b) { if (b) sessionStorage.setItem('again', to64(b)); else sessionStorage.removeItem('again'); } };
+const may = {};
 /** This tab, for as long as it is open. A name for a page: "Chrome on Android". */
 const me = (() => {
   const u = navigator.userAgent, which = /Edg\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /OPR\//.test(u) ? 'Opera' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'A browser';
   const on = /Android/.test(u) ? 'Android' : /iPhone/.test(u) ? 'an iPhone' : /iPad/.test(u) || (/Mac/.test(u) && navigator.maxTouchPoints > 1) ? 'an iPad' : /Mac/.test(u) ? 'a Mac' : /Windows/.test(u) ? 'Windows' : /CrOS/.test(u) ? 'a Chromebook' : 'Linux';
   let key = sessionStorage.getItem('key'); if (!key) sessionStorage.setItem('key', key = to64(crypto.getRandomValues(new Uint8Array(32))));
+  // Many of them have to be let onto the network in the house, once: a Mac refuses it to all but Safari until somebody says yes.
+  Object.assign(may, { which, asks: which !== 'Safari' && !/iPhone|iPad/.test(on), isMac: on === 'a Mac' });
   return { key, name: `${which} on ${on}`, kind: 'browser' };
 })();
+if (may.asks) {
+  $('.allow').textContent = `If ${may.isMac ? 'this Mac' : 'it'} asks whether ${may.which} may find devices on your network, allow it.`;
+  // So that it asks now, and not when a code is running out: this looks for nobody, and is gone after some seconds.
+  if (may.isMac) try { const p = new RTCPeerConnection(); p.createDataChannel('none'); p.setLocalDescription().catch(() => {}); setTimeout(() => p.close(), 8000); } catch { /* it has none, and says so when it is needed */ }
+}
 const WHY = {
   NO_ROOM: 'That code isn’t there any more. Your iPhone can show a new one.', USED: 'That code has been used already. Your iPhone can show a new one.',
   TOO_MANY: 'That was a lot of tries. Wait a little while, then try again.', NOT_THEM: 'Somebody else answered, so I stopped. Try with a new code.',
-  NO_WAY: 'I found your iPhone, but not a way straight to it. Put both on the same Wi-Fi, and try with a new code.', OFFLINE: 'I can’t get to the internet. It is only needed to find each other.',
+  NO_WAY: may.isMac && may.asks ? `I found your iPhone, but ${may.which} couldn’t get to it. Put both on the same Wi-Fi, and allow ${may.which} in System Settings, Privacy & Security, Local Network. Then try with a new code.` : 'I found your iPhone, but not a way straight to it. Put both on the same Wi-Fi, and try with a new code.', OFFLINE: 'I can’t get to the internet. It is only needed to find each other.',
 };
 
 const go = p => { if (body.dataset.page !== p) { body.dataset.page = p; $('meta[name=theme-color]').content = getComputedStyle(body).backgroundColor; scrollTo(0, 0); wake(); } };
@@ -44,6 +52,7 @@ const go = p => { if (body.dataset.page !== p) { body.dataset.page = p; $('meta[
 async function connect(code) {
   looking?.abort(); const stop = looking = new AbortController();
   $('.why').textContent = ''; $('#code').blur(); go('finding');
+  const lead = $('.finding .lead'); lead.textContent = 'Keep the app open on it.'; if (may.asks) setTimeout(() => { if (looking === stop) lead.textContent = $('.allow').textContent; }, 4000);
   try { const l = await join({ code, device: me, signal: stop.signal }); if (stop.signal.aborted) return l.close('another code'); begin(l); }
   catch (e) { if (stop.signal.aborted) return; go('join'); $('#code').value = ''; typed(); $('.why').textContent = WHY[e.why] ?? 'That didn’t work. Try with a new code.'; $('#code').focus(); }
 }
