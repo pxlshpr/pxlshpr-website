@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Pontiki on this screen</title>
+<meta name="description" content="Your iPhone watches you exercise, and this is its screen. Or the other way round.">
+<meta name="theme-color" content="#FFCE32">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: mediastream:; connect-src 'self' wss://fast-moose-395.ap-southeast-2.convex.cloud; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/pontiki/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/pontiki/fonts/BagelFatOne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/pontiki/fonts/BricolageGrotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/pontiki/live/live.css">
+<link rel="modulepreload" href="/pontiki/figure.js">
+<link rel="modulepreload" href="/pontiki/live/line.js">
+<script type="module" src="/pontiki/live/live.js"></script>
+</head>
+<body data-page="join">
+
+<section class="join" data-is="join">
+  <header class="top"><a href="/pontiki"><img class="word" src="/pontiki/wordmark.svg" alt="Pontiki" width="122" height="38"></a></header>
+  <div class="both">
+    <canvas class="sleeper" aria-hidden="true"></canvas>
+    <div class="ask">
+      <h1>Your iPhone watches. This is its screen.</h1>
+      <form novalidate>
+        <label for="code">The code on your iPhone</label>
+        <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="11" placeholder="•••• ••••" aria-describedby="how">
+        <p class="why" role="alert"></p>
+        <button class="press ink" type="submit">Connect</button>
+      </form>
+      <p id="how" class="how">In the app on your iPhone, open Settings, then Another device. It shows a code, and a square an Android phone can point its camera at.</p>
+      <p class="how">Both have to be on the same Wi-Fi. What the camera sees goes straight from one to the other, and is kept nowhere on the way.</p>
+      <noscript><p class="how">This page needs JavaScript.</p></noscript>
+    </div>
+  </div>
+</section>
+
+<section class="finding" data-is="finding" aria-live="polite">
+  <canvas class="runner" aria-hidden="true"></canvas>
+  <h1>Finding your iPhone.</h1>
+  <p class="lead">Keep the app open on it.</p>
+  <button class="press side stop" type="button">Use another code</button>
+</section>
+
+<section class="list" data-is="list">
+  <header class="over">
+    <img class="word" src="/pontiki/wordmark.svg" alt="Pontiki" width="122" height="38">
+    <p class="with"></p>
+    <div class="does"><button class="small be-eye" type="button">Use this camera instead</button><button class="small leave" type="button">Disconnect</button></div>
+  </header>
+  <div class="routines"><h2>Routines</h2><ul></ul></div>
+  <h2 class="ex">Exercises</h2>
+  <ul class="cards"></ul>
+  <p class="none">Nothing here yet. Make an exercise on your iPhone, and it shows here.</p>
+</section>
+
+<section class="before" data-is="before">
+  <button class="x close" type="button" aria-label="Close"></button>
+  <div class="acts"><canvas aria-hidden="true"></canvas></div>
+  <div class="read">
+    <h1></h1>
+    <p class="about"></p>
+    <div class="card ready"><h2>Get ready</h2><ul></ul></div>
+    <div class="card stand"><h2>Where the camera goes</h2><p></p></div>
+    <p class="care"></p>
+  </div>
+  <div class="foot"><p class="needs" role="status"></p><button class="press main start" type="button">Start</button></div>
+</section>
+
+<section class="live" data-is="live">
+  <div class="view">
+    <canvas class="picture" aria-hidden="true"></canvas>
+    <video class="own" muted playsinline autoplay aria-hidden="true"></video>
+    <div class="top">
+      <div class="buttons">
+        <button class="round flip" type="button" aria-label="Turn the camera round"></button>
+        <button class="round sound" type="button" aria-label="Sound here" aria-pressed="false"></button>
+        <button class="round pause" type="button" aria-label="Pause"></button>
+        <button class="round close" type="button" aria-label="Close"></button>
+      </div>
+      <div class="name"><h1></h1><p class="place"></p><p class="way"></p><p class="says"></p></div>
+    </div>
+    <div class="starts"><canvas aria-hidden="true"></canvas><p>Start like this</p></div>
+    <div class="low"><p class="tells" role="status"></p><button class="on-picture now" type="button"></button></div>
+    <div class="breather"><h1></h1><p class="about"></p><canvas aria-hidden="true"></canvas><p class="ready"></p><button class="on-picture go" type="button">Go now</button></div>
+    <div class="waits">
+      <h1>Paused.</h1><p></p>
+      <button class="press main on" type="button">Keep going</button>
+      <button class="press side turn" type="button">Turn the camera round</button>
+      <button class="press side end" type="button">End here</button>
+    </div>
+    <div class="trouble" role="alert"><h1></h1><p></p></div>
+  </div>
+  <div class="panel">
+    <div class="said"><p class="words" aria-live="polite"></p><p class="note"></p></div>
+    <canvas class="figure" aria-hidden="true"></canvas>
+    <div class="ring"><canvas aria-hidden="true"></canvas><b></b></div>
+  </div>
+</section>
+
+<section class="after" data-is="after">
+  <div class="inside">
+    <canvas class="awake" aria-hidden="true"></canvas>
+    <h1></h1>
+    <ul class="parts"></ul>
+    <p class="kept">How it went is on your iPhone.</p>
+    <button class="press main done" type="button">Done</button>
+  </div>
+</section>
+
+<div class="away" role="alert" hidden><canvas aria-hidden="true"></canvas><h1>Your iPhone is away.</h1><p>I’m looking for it. Keep the app open on it.</p><button class="press side new" type="button">Use a new code</button></div>
+<pre class="numbers" hidden></pre>
+</body>
+</html>

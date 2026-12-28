@@ -26,12 +26,13 @@ export function load(id) {
   if (!kept.has(id)) kept.set(id, fetch(new URL(`figures/${id}.json`, import.meta.url)).then(r => { if (!r.ok) throw new Error(`${id}: ${r.status}`); return r.json(); }).then(open));
   return kept.get(id);
 }
-function open(d) {
+/** The same, out of what came some other way. */
+export function open(d) {
   const all = d.parts.reduce((n, p) => n + p.frames, 0), data = new Float32Array(all * POINTS * 3);
   d.places.forEach((line, c) => { let v = 0; for (let f = 0; f < all; f++) { v += line[f] ?? 0; data[f * POINTS * 3 + c] = v / d.unit; } });
   let from = 0;
   const parts = d.parts.map(p => { const o = { ...p, from, fps: d.fps, long: p.frames / d.fps, data, bright: new Set(p.bright), stool: p.stool.map(c => c.map(v => v / d.unit)) }; from += p.frames; return o; });
-  return { id: d.id, parts, long: parts.reduce((n, p) => n + p.long, 0), data, frames: all };
+  return { id: d.id, name: d.name, around: d.around, above: d.above, parts, long: parts.reduce((n, p) => n + p.long, 0), data, frames: all };
 }
 /** Which part of it, and where in that, at a time that goes round and round. */
 export function moment(clip, t) {
@@ -205,17 +206,21 @@ function coat(b) {
   p.bezierCurveTo(x + (x - ox) * .9, y + (y - oy) * .9, k * .62, h * 1.02, 2, h);
   p.bezierCurveTo(-l * .7, h * .99, -l, h * .55, -l, h * .1); p.bezierCurveTo(-l, -h * .45, -l * .72, -h * .84, -8, -h); p.closePath(); return p;
 }
-export function mouse(g, bunch, wake, { ink = INK, eye = CREAM, whiskers = true } = {}) {
+export function mouse(g, bunch, wake, { ink = INK, eye = CREAM, skin = PINK, edge = null, whiskers = !edge, lying = 0 } = {}) {
   const b = clamp(bunch, 0, 1.08), w = clamp(wake), [h, k, l] = size(b), dot = (x, y, r, c) => { g.fillStyle = c; g.fill(disc(x, y, r)); };
   const ex = mix(k * .74, k * .7, b) + mix(2, 12, w), ey = -h * mix(.46, .6, b) - mix(0, 10, w), er = mix(19, 33, w);
-  dot(ex, ey, er, ink); dot(ex + 1, ey, er * .56, PINK);
-  const a = g.globalAlpha; g.globalAlpha = a * min(1, w * 2); g.fillStyle = PINK;
+  if (edge) { dot(ex, ey, er + 9, edge); g.lineWidth = 18; g.lineJoin = 'round'; g.strokeStyle = edge; g.stroke(coat(b)); }
+  dot(ex, ey, er, ink); dot(ex + 1, ey, er * .56, skin);
+  const a = g.globalAlpha; g.globalAlpha = a * min(1, w * 2); g.fillStyle = skin;
   for (const [x, y, r, n] of [[-l - 3, -h * .06, -.5, 13], [-l + 3, h * .3, -.2, 13], [-mix(18, 26, b), h * .93, .5, 17]]) { g.beginPath(); g.ellipse(x, y, n, 7.5, r, 0, TAU); g.fill(); }
-  g.globalAlpha = a; g.fillStyle = ink; g.fill(coat(b)); dot(-8, -h + 3, 8.5, PINK);
-  if (whiskers) { g.beginPath(); for (const [x, y] of [[-46, -8], [-50, 6], [-44, 20]]) { g.moveTo(-20, -h + 8 + y * .3); g.lineTo(x, -h + 4 + y); } g.lineCap = 'round'; g.lineWidth = 3; g.strokeStyle = ink; g.stroke(); }
+  g.globalAlpha = a; g.fillStyle = ink; g.fill(coat(b)); dot(-8, -h + 3, 8.5, skin);
+  const turned = (deg, x, y, draw) => { g.save(); g.translate(x, y); g.rotate(deg * Math.PI / 180); g.translate(-x, -y); draw(); g.restore(); };
+  if (whiskers) turned(76 * lying, -20, -h + 8, () => { g.beginPath(); for (const [x, y] of [[-46, -8], [-50, 6], [-44, 20]]) { g.moveTo(-20, -h + 8 + y * .3); g.lineTo(x, -h + 4 + y); } g.lineCap = 'round'; g.lineWidth = 3; g.strokeStyle = ink; g.stroke(); });
   const x = mix(9, 20, b), y = -h * mix(.7, .62, b);
-  if (w < .25) { g.beginPath(); g.arc(x, y - 3, 8.5, .15 * Math.PI, .85 * Math.PI); g.lineWidth = 4; g.lineCap = 'round'; g.strokeStyle = eye; g.stroke(); }
-  else { g.fillStyle = eye; g.beginPath(); g.ellipse(x, y, 12, 12 * min(1, w * 1.15), 0, 0, TAU); g.fill(); dot(x - 2.5, y - 2.5, 6 * min(1, w * 1.2), INK); }
+  turned(90 * lying, x, y, () => {
+    if (w < .25) { g.beginPath(); g.arc(x, y - 3, 8.5, .15 * Math.PI, .85 * Math.PI); g.lineWidth = 4; g.lineCap = 'round'; g.strokeStyle = eye; g.stroke(); }
+    else { g.fillStyle = eye; g.beginPath(); g.ellipse(x, y, 12, 12 * min(1, w * 1.15), 0, 0, TAU); g.fill(); dot(x - 2.5, y - 2.5, 6 * min(1, w * 1.2), INK); }
+  });
 }
 /** Where a mouse lies in this body: his nose to `a`, his middle so far down to `b`, and which way his back is. */
 function bed(J, where) {
@@ -245,7 +250,7 @@ export function mouseIn(g, J, where, wake, lay, { big = 1.35, ...paint } = {}) {
   g.translate(mix(at.a.x, at.b.x, at.along), mix(at.a.y, at.b.y, at.along)); g.rotate(atan2(at.b.y - at.a.y, at.b.x - at.a.x) - Math.PI / 2);
   g.scale(unit * lay[where], unit); g.translate(at.out, 0);
   const h = size(clamp(wake, 0, 1.08))[0], ty = long * (1 - at.along) / unit, down = max(ty - h + 6, 0);
-  if (down > 12) { g.beginPath(); g.moveTo(2, h - 6); g.bezierCurveTo(32, h - 6 + down * .45, -at.out + 34, ty - down * .4, -at.out, ty); g.lineWidth = 13; g.lineCap = 'round'; g.strokeStyle = PINK; g.stroke(); }
+  if (down > 12 && !paint.edge) { g.beginPath(); g.moveTo(2, h - 6); g.bezierCurveTo(32, h - 6 + down * .45, -at.out + 34, ty - down * .4, -at.out, ty); g.lineWidth = 13; g.lineCap = 'round'; g.strokeStyle = paint.skin ?? PINK; g.stroke(); }
   mouse(g, wake, wake, paint);
   const m = g.getTransform(); g.restore(); return m;
 }
