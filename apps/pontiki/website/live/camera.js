@@ -43,7 +43,7 @@ export const hasCamera = () => !!navigator.mediaDevices?.getUserMedia;
 
 export class Camera {
   /** `waiting()` says how much hasn't left yet, and `tells(how, why)` hears how it is. */
-  constructor({ video, sends, waiting, tells }) { Object.assign(this, { video, sends, waiting, tells }); this.film = new Film(sends); this.wish = { watches: false, pictures: 1280 }; this.isFront = true; }
+  constructor({ video, sends, waiting, tells }) { Object.assign(this, { video, sends, waiting, tells }); this.film = new Film(sends); this.wish = { watches: false, pictures: 1280 }; this.isFront = true; this.kept = []; this.often = 1; this.since = 0; this.sent = 0; }
 
   /** Asks to be let in, from something pressed. Gives back why not, in a word, or nothing. */
   async start() {
@@ -90,8 +90,18 @@ export class Camera {
     if (this.waiting() > 60_000) { this.skipped = (this.skipped ?? 0) + 1; return; }
     // A JPEG each time takes long to make and weighs a lot: a smaller one more often says more about somebody who moves.
     const k = Math.min(1, (this.film.stills ? Math.min(this.wish.pictures, 640) : this.wish.pictures) / long), w = Math.round(v.videoWidth * k / 2) * 2, h = Math.round(v.videoHeight * k / 2) * 2, time = performance.now() / 1000;
-    const c = this.canvas ??= new OffscreenCanvas(w, h); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    (this.g ??= c.getContext('2d', { alpha: false })).drawImage(v, 0, 0, w, h);
-    await this.film.take(c, time);
+    // The last ten are kept, a third of a second: the joints that come back belong to one of them (`of`).
+    const p = this.kept.length < 10 ? { c: new OffscreenCanvas(w, h) } : this.kept.shift(); if (p.c.width !== w || p.c.height !== h) { p.c.width = w; p.c.height = h; }
+    (p.g ??= p.c.getContext('2d', { alpha: false })).drawImage(v, 0, 0, w, h); p.time = time; this.kept.push(p); this.sent++;
+    await this.film.take(p.c, time);
+  }
+  /**
+   * The picture that was taken at `time`: the joints with that time are its own, and lie on it where they belong, however long they took. Only for as long as they come
+   * often enough for it to move as a film does; else nothing, and what the camera sees now is shown with the lines a little behind.
+   */
+  of(time) {
+    const p = this.kept.find(p => Math.abs(p.time - time) < .001), now = performance.now() / 1000;
+    if (p && time !== this.was) { this.was = time; this.often += (Math.min(now - this.since, 1) - this.often) * .15; this.since = now; this.late = now - time; this.holds = this.often < (this.holds ? .12 : .07); }
+    return p && this.holds ? p.c : null;
   }
 }

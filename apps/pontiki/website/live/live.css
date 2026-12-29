@@ -112,7 +112,6 @@ body[data-page=live] .live{display:block;position:absolute;inset:0;user-select:n
 .view>.picture,.view>.own{position:absolute;inset:0;width:100%;height:100%}
 .own{object-fit:cover;display:none}
 .live.eye .own{display:block}
-.own.mirror{transform:scaleX(-1)}
 .view>.top{position:absolute;inset:0 0 auto;padding:max(12px,var(--t)) var(--r) 40px var(--l);background:linear-gradient(rgb(26 19 16/.62),transparent);text-shadow:0 0 10px rgb(26 19 16/.8)}
 .live.beside .view>.top{padding-right:46px}
 /* The name goes round the buttons: beside them first, and under them with all the width there is. */

@@ -296,8 +296,8 @@ scene($('.picture'), (g, w, h, now, step) => {
   }
   if (f && page.page === 'doing' && page.paused === undefined) over.draw(g, { f, m: s.m, p: { ...page, isMirrored: mirrored }, r, w, h, top: Math.min(116, h * .22), dt: step });
 });
-const camera = new Camera({ video: $('.own'), sends: (k, m) => tell(k, m), waiting: () => line?.waiting('pictures') ?? 0, tells: (how, why) => { if (role === 'eye' && (how === 'refused' || how === 'failed')) { role = 'screen'; ask('eye', { on: false }); $('.with').textContent = 'This browser may not use the camera. Allow it in its settings.'; $('.live').classList.remove('eye'); show(page); } } });
-const own = () => ({ image: camera.stream ? camera.video : null, w: camera.video.videoWidth, h: camera.video.videoHeight, f: pictures.now.f, m: pictures.now.m });
+const camera = new Camera({ video: $('.own'), sends: (k, m) => { numbers.bytes += m.body?.length ?? 0; tell(k, m); }, waiting: () => line?.waiting('pictures') ?? 0, tells: (how, why) => { if (role === 'eye' && (how === 'refused' || how === 'failed')) { role = 'screen'; ask('eye', { on: false }); $('.with').textContent = 'This browser may not use the camera. Allow it in its settings.'; $('.live').classList.remove('eye'); show(page); } } });
+const own = () => { const { f, m } = pictures.now, v = camera.video, c = camera.stream && f ? camera.of(f.time) : null; return c ? { image: c, w: c.width, h: c.height, f, m } : { image: camera.stream ? v : null, w: v.videoWidth, h: v.videoHeight, f, m }; };
 
 // Awake for as long as somebody exercises
 let lock = null;
@@ -328,7 +328,15 @@ addEventListener('keydown', e => {
 });
 addEventListener('pagehide', () => { if (line) line.close('the page is gone'); });
 $('.numbers').hidden = !asks.has('numbers');
-setInterval(() => { if ($('.numbers').hidden) return; const t = performance.now(), s = (t - numbers.at) / 1000, late = pictures.last && pictures.time ? Math.round((pictures.last.time - pictures.time) * 1000) : 0; $('.numbers').textContent = `${((pictures.count - numbers.n) / s).toFixed(0)} pictures, ${(numbers.joints / s).toFixed(0)} joints a second\n${pictures.w ?? 0} x ${pictures.h ?? 0}, ${(numbers.bytes * 8 / s / 1e6).toFixed(2)} Mbit/s\nthere and back ${numbers.trip?.toFixed(0) ?? '?'} ms, picture ${late} ms after its joints${sound.isOn && sound.is ? `\nsound: ${((sound.came - (numbers.heard ?? 0)) / s).toFixed(0)} pieces a second, ${Math.round(sound.is.ahead * 1000)} ms ahead, ${sound.is.gaps} gaps` : ''}`; numbers.heard = sound.came; Object.assign(numbers, { at: t, n: pictures.count, bytes: 0, joints: 0 }); }, 1000);
+/** How the line is, once a second: what comes, or, while this is the camera, what goes and when it is back with its joints. */
+setInterval(() => {
+  if ($('.numbers').hidden) return;
+  const t = performance.now(), s = (t - numbers.at) / 1000, isEye = role === 'eye', count = isEye ? camera.sent : pictures.count, a = (n, d = 0) => (n / s).toFixed(d), { w = 0, h = 0 } = isEye ? { w: camera.kept.at(-1)?.c.width, h: camera.kept.at(-1)?.c.height } : pictures;
+  const late = !isEye ? `picture ${pictures.last && pictures.time ? Math.round((pictures.last.time - pictures.time) * 1000) : 0} ms after its joints` : camera.holds ? `each shown ${Math.round(camera.late * 1000)} ms after it was taken, with its joints` : 'the joints come too late for their picture';
+  $('.numbers').textContent = [`${a(Math.max(count - numbers.n, 0))} pictures, ${a(numbers.joints)} joints a second`, `${w} x ${h}, ${a(numbers.bytes * 8 / 1e6, 2)} Mbit/s`, `there and back ${numbers.trip?.toFixed(0) ?? '?'} ms, ${late}`,
+    ...(sound.isOn && sound.is ? [`sound: ${a(sound.came - (numbers.heard ?? 0))} pieces a second, ${Math.round(sound.is.ahead * 1000)} ms ahead, ${sound.is.gaps} gaps`] : [])].join('\n');
+  Object.assign(numbers, { at: t, n: count, bytes: 0, joints: 0, heard: sound.came });
+}, 1000);
 
 // To begin -----------------------------------------------------------------------------------------------------------------------------------
 const pretends = asks.has('pretend');
