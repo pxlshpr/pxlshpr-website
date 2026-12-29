@@ -132,7 +132,9 @@ function wish() {
 
 function be(what) {
   if (what === role) return;
-  role = what; if (what !== 'eye') camera.stop(); $('.live').classList.toggle('eye', what === 'eye'); pictures.clear(); show(page);
+  role = what; if (what !== 'eye') camera.stop(); $('.live').classList.toggle('eye', what === 'eye'); pictures.clear(); numbers.n = what === 'eye' ? camera.sent : pictures.count; show(page);
+  // Over a line that is newer than its camera, the app has never heard how large a picture is of use here.
+  wish();
 }
 
 // The page -----------------------------------------------------------------------------------------------------------------------------------
@@ -147,7 +149,7 @@ function show(p) {
   if (p.page === 'after') { free(); after(p, was.page !== 'after'); return go('after'); }
   doing(p, was);
 }
-function watching(p) { doing({ page: 'doing', title: p.title ?? 'This is the camera', words: 'Watching.', note: p.page === 'before' ? 'Start it on ' + phone : 'Choose one on ' + phone, count: null, filled: 0, isIdle: true }, page); }
+function watching(p) { doing({ page: 'doing', title: p.title ?? 'This is the camera', words: 'Watching.', note: `${p.page === 'before' ? 'Start it' : 'Choose one'} on your ${phone.replace(/^Your /, '')}`, count: null, filled: 0, isIdle: true }, page); }
 
 function lists() {
   if (!list) return;

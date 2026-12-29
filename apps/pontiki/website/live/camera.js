@@ -43,7 +43,10 @@ export const hasCamera = () => !!navigator.mediaDevices?.getUserMedia;
 
 export class Camera {
   /** `waiting()` says how much hasn't left yet, and `tells(how, why)` hears how it is. */
-  constructor({ video, sends, waiting, tells }) { Object.assign(this, { video, sends, waiting, tells }); this.film = new Film(sends); this.wish = { watches: false, pictures: 1280 }; this.isFront = true; this.kept = []; this.often = 1; this.since = 0; this.sent = 0; }
+  constructor({ video, sends, waiting, tells }) { Object.assign(this, { video, sends, waiting, tells }); this.film = new Film(sends); this.wish = { watches: false, pictures: 1280 }; this.isFront = true; this.kept = []; this.often = 1; this.since = 0; this.sent = 0;
+    // A phone that is turned has another one.
+    video.addEventListener('resize', () => { if (this.how === 'running' && video.videoHeight && this.shape !== video.videoWidth + 'x' + video.videoHeight) this.state('running'); });
+  }
 
   /** Asks to be let in, from something pressed. Gives back why not, in a word, or nothing. */
   async start() {
@@ -70,7 +73,11 @@ export class Camera {
     else { const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); this.id = all[(all.findIndex(d => d.deviceId === this.id) + 1) % all.length]?.deviceId; }
     await this.open().catch(() => this.start());
   }
-  state(how, why) { this.how = how; this.sends('eye', { how, ...(why ? { why } : {}), isFront: this.isFront, heat: 0 }); this.tells?.(how, why); }
+  state(how, why) {
+    // The shape of what it sees says from where all of somebody is in the picture: a laptop's is a wide one.
+    const { videoWidth: w, videoHeight: h } = this.video; this.how = how; this.shape = w + 'x' + h;
+    this.sends('eye', { how, ...(why ? { why } : {}), isFront: this.isFront, heat: 0, ...(h && how === 'running' ? { sees: w / h } : {}) }); this.tells?.(how, why);
+  }
   stop() { if (!this.stream) return; this.over = true; this.stream.getTracks().forEach(t => t.stop()); this.stream = this.video.srcObject = null; this.film.close(); this.state('off'); }
 
   /** Every picture the camera has, once: no faster than it gives them, and none while the page can't be seen. */
