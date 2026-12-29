@@ -26,6 +26,9 @@ const order = o => { buzz(); tell('order', { order: o }); }, ask = (what, more) 
 const buzz = () => navigator.vibrate?.(8);
 
 const kept = { get again() { const a = sessionStorage.getItem('again'); return a ? from64(a) : null; }, set again(b) { if (b) sessionStorage.setItem('again', to64(b)); else sessionStorage.removeItem('again'); } };
+/** What is at the other end, in the words of this page: an iPad isn't called an iPhone once it has said what it is. */
+const theirs = t => t.replaceAll('iPhone', sessionStorage.getItem('thing') || 'iPhone');
+function names(kind) { const n = { pad: 'iPad', mac: 'Mac' }[kind]; if (n) sessionStorage.setItem('thing', n); else sessionStorage.removeItem('thing'); for (const e of $$('.away h1, .kept, .none')) e.textContent = theirs(e.dataset.says ??= e.textContent); }
 const may = {};
 /** This tab, for as long as it is open. A name for a page: "Chrome on Android". */
 const me = (() => {
@@ -69,10 +72,10 @@ async function back() {
     try { const l = await join({ again: kept.again, device: me, signal: stop.signal }); if (stop.signal.aborted) return l.close('another code'); return begin(l); }
     catch (e) { if (stop.signal.aborted) return; await new Promise(r => setTimeout(r, e.why === 'TOO_MANY' ? 15_000 : 1000)); if (performance.now() - began > 600_000) break; }
   }
-  if (!stop.signal.aborted) { leave(); $('.why').textContent = 'Your iPhone didn’t come back. Try with a new code.'; }
+  if (!stop.signal.aborted) { leave(); $('.why').textContent = theirs('Your iPhone didn’t come back. Try with a new code.'); }
 }
 function begin(l) {
-  line = l; kept.again = l.again; phone = l.other?.name || 'Your iPhone'; sleeping = false; away(false); $('.with').textContent = `With ${phone}`;
+  line = l; kept.again = l.again; names(l.other?.kind); phone = l.other?.name || 'Your iPhone'; sleeping = false; away(false); $('.with').textContent = `With ${phone}`;
   l.hears = (lane, bytes) => { numbers.bytes += bytes.length; const m = read(bytes); if (m) hear(m); };
   l.lost.then(why => { if (line === l) gone(why); });
   tell('hello', { speaks: 1, least: 1, device: me, can: hasCamera() ? ['screen', 'eye'] : ['screen'] });
@@ -112,7 +115,7 @@ function hear(m) {
     case 'ping': tell('pong', { at: m.at, theirs: performance.now() / 1000 }); break;
     case 'pong': numbers.trip = performance.now() - m.at * 1000; break;
     case 'bye': if (m.why === 'asleep') { sleeping = true; away(true); break; }
-      left = m.why === 'taken' ? 'Your iPhone works with another device now.' : m.why === 'version' ? 'The app on your iPhone is another version than this page. Update it, and try again.' : 'Your iPhone has closed it.'; break;
+      left = theirs(m.why === 'taken' ? 'Your iPhone works with another device now.' : m.why === 'version' ? 'The app on your iPhone is another version than this page. Update it, and try again.' : 'Your iPhone has closed it.'); break;
   }
 }
 /** Ten times in two seconds it says how far it has got, so that what is sent suits the line. */
