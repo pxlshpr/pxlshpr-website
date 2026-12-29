@@ -32,22 +32,28 @@ const me = (() => {
   const u = navigator.userAgent, which = /Edg\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /OPR\//.test(u) ? 'Opera' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'A browser';
   const on = /Android/.test(u) ? 'Android' : /iPhone/.test(u) ? 'an iPhone' : /iPad/.test(u) || (/Mac/.test(u) && navigator.maxTouchPoints > 1) ? 'an iPad' : /Mac/.test(u) ? 'a Mac' : /Windows/.test(u) ? 'Windows' : /CrOS/.test(u) ? 'a Chromebook' : 'Linux';
   let key = sessionStorage.getItem('key'); if (!key) sessionStorage.setItem('key', key = to64(crypto.getRandomValues(new Uint8Array(32))));
-  // Many of them have to be let onto the network in the house, once: a Mac refuses it to all but Safari until somebody says yes.
-  Object.assign(may, { which, asks: which !== 'Safari' && !/iPhone|iPad/.test(on), isMac: on === 'a Mac' });
+  // Many of them have to be let onto the network in the house, once: a Mac refuses it to all but Safari until somebody says yes, and so does Android from 17 on.
+  Object.assign(may, { which, asks: which !== 'Safari' && !/iPhone|iPad/.test(on), isMac: on === 'a Mac', isAndroid: on === 'Android' });
   return { key, name: `${which} on ${on}`, kind: 'browser' };
 })();
 if (may.asks) {
-  $('.allow').textContent = `If ${may.isMac ? 'this Mac' : 'it'} asks whether ${may.which} may find devices on your network, allow it.`;
+  $('.allow').textContent = may.isAndroid ? `If your phone asks whether ${may.which} may find nearby devices, allow it.` : `If ${may.isMac ? 'this Mac' : 'it'} asks whether ${may.which} may find devices on your network, allow it.`;
   // So that it asks now, and not when a code is running out: this looks for nobody, and is gone after some seconds.
-  if (may.isMac) try { const p = new RTCPeerConnection(); p.createDataChannel('none'); p.setLocalDescription().catch(() => {}); setTimeout(() => p.close(), 8000); } catch { /* it has none, and says so when it is needed */ }
+  if (may.isMac || may.isAndroid) try { const p = new RTCPeerConnection(); p.createDataChannel('none'); p.setLocalDescription().catch(() => {}); setTimeout(() => p.close(), 8000); } catch { /* it has none, and says so when it is needed */ }
 }
 const WHY = {
   NO_ROOM: 'That code isn’t there any more. Your iPhone can show a new one.', USED: 'That code has been used already. Your iPhone can show a new one.',
   TOO_MANY: 'That was a lot of tries. Wait a little while, then try again.', NOT_THEM: 'Somebody else answered, so I stopped. Try with a new code.',
-  NO_WAY: may.isMac && may.asks ? `I found your iPhone, but ${may.which} couldn’t get to it. Put both on the same Wi-Fi, and allow ${may.which} in System Settings, Privacy & Security, Local Network. Then try with a new code.` : 'I found your iPhone, but not a way straight to it. Put both on the same Wi-Fi, and try with a new code.', OFFLINE: 'I can’t get to the internet. It is only needed to find each other.',
+  NO_WAY: may.isMac && may.asks ? `I found your iPhone, but ${may.which} couldn’t get to it. Put both on the same Wi-Fi, and allow ${may.which} in System Settings, Privacy & Security, Local Network. Then try with a new code.`
+    : may.isAndroid ? `I found your iPhone, but ${may.which} couldn’t get to it. Put both on the same Wi-Fi. On a newer Android, also allow Nearby devices for it: Settings, Apps, ${may.which}, Permissions. Then try with a new code.` : 'I found your iPhone, but not a way straight to it. Put both on the same Wi-Fi, and try with a new code.', OFFLINE: 'I can’t get to the internet. It is only needed to find each other.',
 };
 
-const go = p => { if (body.dataset.page !== p) { body.dataset.page = p; $('meta[name=theme-color]').content = getComputedStyle(body).backgroundColor; scrollTo(0, 0); wake(); } };
+const go = p => { if (body.dataset.page !== p) { body.dataset.page = p; $('meta[name=theme-color]').content = getComputedStyle(body).backgroundColor; scrollTo(0, 0); wake(); inside(['before', 'live', 'after'].includes(p)); } };
+
+/** Android's swipe back, and a browser's own arrow: out of an exercise it is what the cross does (a pause first), and not the way off this page. */
+let isInside = history.state === 'inside';
+function inside(is) { if (is === isInside) return; isInside = is; if (is) history.pushState('inside', ''); else history.back(); }
+addEventListener('popstate', () => { if (!isInside || location.hash || history.state === 'inside') return; isInside = false; const p = body.dataset.page; $(p === 'after' ? '.after .done' : p === 'before' ? '.before .close' : '.buttons .close').click(); if (p === 'live') inside(true); });
 
 async function connect(code) {
   looking?.abort(); const stop = looking = new AbortController();
@@ -132,7 +138,7 @@ function show(p) {
   const was = page; page = p;
   if (!line && !pretends) return;
   if (p.page === 'none' || p.page === 'before') { if (role === 'eye') return watching(p); }
-  if (p.page === 'none') { free(); sharp = null; lists(); return go('list'); }
+  if (p.page === 'none') { free(); sharp = null; lists(); $('.list .needs').textContent = p.needs ?? ''; $('.choose').inert = !!p.needs; return go('list'); }
   need(p.clip);
   if (p.page === 'before') return before(p);
   if (p.page === 'after') { free(); after(p, was.page !== 'after'); return go('after'); }
