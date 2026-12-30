@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Makes the site: node make/site.mjs [OUT]. Every app is a folder in apps/ with one app.json; nothing else has to change for a new one.
-import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { createHash } from 'node:crypto'; import { execFileSync } from 'node:child_process';
 const root = path.resolve(import.meta.dirname, '..'), out = path.resolve(process.argv[2] || root + '/out');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8'), has = f => fs.existsSync(path.join(root, f));
 const put = (f, s) => { f = path.join(out, f); fs.mkdirSync(path.dirname(f), { recursive: true }); if (!fs.existsSync(f) || Buffer.compare(fs.readFileSync(f), Buffer.from(s))) fs.writeFileSync(f, s); };
@@ -60,7 +60,7 @@ const mod = f => `<script type="module" src="/js/${f}?${tag}"></script>`;
 const bar = (to, words, pale) => `<header class="bar${pale ? ' pale' : ''}"><a class="home" href="/" aria-label="pxlshpr, home"><img src="/ship/ship.svg" alt="" width="30" height="32"><span>pxlshpr</span></a><a class="to" href="${to}">${words}</a></header>`;
 const end = `<footer class="end sec"><div class="tow" aria-hidden="true">${[...apps].reverse().map(a => `<img class="crate" src="${crew(a.hue)}" alt=""><i></i>`).join('')}<img class="pull" src="/ship/ship.svg" alt=""></div><p>Made by hand and by Claude, one pixel at a time.</p></footer>`;
 // What the scripts need to know of the apps
-const known = Object.fromEntries([...apps.map(a => [a.id, { n: a.name, c: a.hue, i: `/${a.id}/icon.webp`, u: at(a) }]), ['flick', { n: 'Flick', c: '#8FD14F', i: crew('#8FD14F'), u: '/flick' }], ['site', { n: 'This site', c: '#8FA3FF', i: '/ship/tile-180.png', u: '/' }], ['other', { n: 'Other things', c: '#7A6A9E' }]]);
+const known = Object.fromEntries([...apps.map(a => [a.id, { n: a.name, c: a.hue, i: `/${a.id}/icon.webp`, u: at(a) }]), ['flick', { n: 'Flick', c: '#8FD14F', i: crew('#8FD14F'), u: '/flick' }], ['unposted', { n: 'Unposted', c: '#38BDF8', i: crew('#38BDF8'), u: '/unposted' }], ['site', { n: 'This site', c: '#8FA3FF', i: '/ship/tile-180.png', u: '/' }], ['other', { n: 'Other things', c: '#7A6A9E' }]]);
 const facts = `<script type="application/json" id="apps">${JSON.stringify(known)}</script>`;
 
 /* ---- home ---- */
@@ -98,10 +98,17 @@ ${bar('#me', 'Who I am')}
 <section class="sec hue c-teal"><div class="wrap">
   <h2>Free to use</h2>
   <p>I build these for my own apps and sites. Take them for yours.</p>
+  <div class="tools"><div>
+  <img class="strip" src="/unposted/strip.svg" alt="" width="440" height="104">
+  <h3>Unposted</h3><p>See your post in Instagram before you post it: on every phone, and one design against another.</p>
+  <code class="one">npx github:pxlshpr/Unposted ./posts</code>
+  <div class="gos"><a class="go" href="/unposted">Try it</a><a class="go second tint" href="/unposted/about">How it works</a></div>
+  </div><div>
   <img class="strip" src="/flick-strip.svg" alt="" width="440" height="104">
   <h3>Flick</h3><p>A web player for short videos. It starts at once, and jumps at once.</p>
   <code class="one">&lt;flick-video src="film.mp4"&gt;</code>
   <div class="gos"><a class="go" href="/flick">Try it</a><a class="go second tint" href="/flick/developers">How it works</a></div>
+  </div></div>
   <div class="small"><a href="https://github.com/pxlshpr/GlassNumPad"><b>GlassNumPad</b><span>A number pad in glass for SwiftUI, with a calculator inside.</span></a><a href="https://github.com/pxlshpr/PhotoPicker"><b>PhotoPicker</b><span>A photo and video picker for SwiftUI that is yours to shape.</span></a><a href="https://github.com/pxlshpr/Shipyard"><b>Shipyard</b><span>The charts, sliders and buttons my own apps share.</span></a></div>
 </div></section>
 <section class="sec hue c-gold" id="me"><div class="wrap">
@@ -211,5 +218,10 @@ ${end}` }));
 
 /* ---- everything else as it is ---- */
 put('site.css', css); copy('src/js', 'js'); copy('src/fonts', 'fonts'); copy('src/ship', 'ship'); copy('src/face.webp', 'face.webp'); copy('src/og.png', 'og.png');
-for (const f of ['api', 'package.json', 'pipeline', 'flick', 'cctv', 'lazeez-wa', 'chunes-benchmarks', 'chunes-benchmarks2', 'nutrikit-benchmarks', 'pipeline-ten.svg', 'pipeline-ten-light.svg', 'flick-strip.svg', 'robots.txt', 'vercel.json']) if (has(f)) copy(f, f);
+for (const f of ['api', 'package.json', 'pipeline', 'flick', 'unposted', 'cctv', 'lazeez-wa', 'chunes-benchmarks', 'chunes-benchmarks2', 'nutrikit-benchmarks', 'pipeline-ten.svg', 'pipeline-ten-light.svg', 'flick-strip.svg', 'robots.txt', 'vercel.json']) if (has(f)) copy(f, f);
+if (has('unposted')) { // GSAP moves Unposted's pages. It is free to use but not mine to hand on, so it isn't in this repo: npm gives it, once, into a cache
+  const v = '3.15.1', kept = path.join(os.homedir(), '.cache/pxlshpr-site', `gsap-${v}.js`), t = kept.replace('.js', '');
+  if (!fs.existsSync(kept)) { fs.mkdirSync(t, { recursive: true }); execFileSync('npm', ['pack', `gsap@${v}`, '--silent', '--pack-destination', t], { stdio: ['ignore', 'ignore', 'inherit'] }); execFileSync('tar', ['-xzf', `${t}/gsap-${v}.tgz`, '-C', t]); fs.renameSync(t + '/package/dist/gsap.min.js', kept); fs.rmSync(t, { recursive: true }); }
+  fs.copyFileSync(kept, out + '/unposted/gsap.js');
+}
 console.log(`✓ ${apps.length} apps → ${path.relative(process.cwd(), out)}`);

@@ -32,6 +32,7 @@ APPS = {
     'kit': dict(dirs=['Mothership'], names=['Mothership', 'Kit', 'LifeKit', 'Tiller']),
     'plae': dict(dirs=['Plae'], names=['Plae', 'Vista']),
     'flick': dict(dirs=['Flick'], names=['Flick']),
+    'unposted': dict(dirs=['Unposted'], names=['Unposted', 'Unposted-moves']),
     'site': dict(dirs=['pxlshpr', 'pipeline-share'], names=['pxlshpr', 'pxlshpr-website', 'pxlshpr-site-new', 'pipeline-share']),
 }
 OTHER = 'other'

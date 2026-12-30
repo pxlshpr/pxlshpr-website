@@ -37,7 +37,7 @@ h3 { font-size: clamp(27px, 7.2vw, 38px); line-height: .98; }
 .sec::before { -webkit-mask: var(--edge) 0 100% / 32px 48px repeat-x; mask: var(--edge) 0 100% / 32px 48px repeat-x; }
 .sec.first::before { display: none; }
 .wrap { padding: 0 var(--gut); }
-.wrap > * + * { margin-top: 16px; }
+.wrap > * + *, .tools > * > * + * { margin-top: 16px; }
 .wrap > p { max-width: 58ch; }
 .soft { color: var(--soft); }
 /* .hue takes an app's or a section's own colours: make/site.mjs writes them out (HUES), worked out to plain
@@ -271,6 +271,7 @@ dialog button { position: sticky; top: calc(10px + env(safe-area-inset-top)); z-
 .idea form > .soft { font-size: 15px; margin-top: -14px; } .sent { outline: 0; } .sent > * + * { margin-top: 16px; } .sent blockquote { margin: 22px 0 0; padding: 16px 18px; border-radius: 14px; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 620px; }
 
 /* ---- Flick, /pipeline, the end ---- */
+.tools { display: grid; gap: 18px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
 .strip { width: 100%; max-width: 440px; margin-top: 24px; }
 code.one { display: block; width: fit-content; max-width: 100%; margin-top: 18px; padding: 13px 16px; overflow-x: auto; border-radius: 12px; background: #1F1235; color: #F3EEFF; font: 500 14px/1.4 'JetBrains Mono', monospace; white-space: nowrap; }
 .small { margin-top: 38px; display: grid; gap: 0 40px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
