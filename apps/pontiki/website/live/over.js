@@ -113,13 +113,23 @@ export class Over {
     if (bed) { this.wake = near(this.wake, m.mouse.awake, dt, 14); mouse(g, seen, bed, this.wake, this.lay); }
     g.save(); g.globalAlpha = .3; lines(g, seen, tall, [...around, ...bones].filter(b => !own.has(b) && !across.includes(b) && b !== 'neck'), lit); g.restore();
     lines(g, seen, tall, own, lit);
+    this.closeTo(g, seen, m?.near, dt);
     this.number(g, seen, m, own, w, h, top, dt);
+  }
+
+  /** Round a joint that is close to a limit of theirs, or at it, while the number belongs to another one. */
+  closeTo(g, seen, n, dt) {
+    if (n) this.ringed = n;
+    this.lit = clamp((this.lit ?? 0) + dt * (n ? 5 : -5));
+    const at = this.ringed && seen.J[joint(this.ringed.seat)];
+    if (!this.lit || !(at?.c > .15)) return;
+    g.save(); g.globalAlpha = ease(this.lit) * (this.ringed.how === 'at' ? .85 : .6); g.beginPath(); g.arc(at.x, at.y, 27, 0, TAU); g.lineWidth = this.ringed.how === 'at' ? 5 : 3; g.strokeStyle = RED; g.stroke(); g.restore();
   }
 
   number(g, seen, m, bones, w, h, top, dt) {
     const d = m?.dial ?? m?.ring, at = d && seen.J[joint(d.seat)];
     if (!d || !(at?.c > .15)) { this.there = max(0, (this.there ?? 0) - dt * 5); if (!this.there) { this.key = null; this.at = null; } return; }
-    if (d.key !== this.key) { this.key = d.key; this.way = null; this.at = null; this.arc = null; this.gone = null; this.there = 0; }
+    if (d.key !== this.key) { this.key = d.key; this.way = null; this.at = null; this.arc = null; this.gone = null; this.there = 0; this.edge = 0; this.beyond = null; }
     this.there = min(1, this.there + dt * 5);
     const places = room(at, seen, bones, w, h, top), best = places.reduce((b, p, i) => p.clear > places[b].clear ? i : b, 0);
     // Enough of a difference to be worth moving for, each time.
@@ -138,6 +148,10 @@ export class Over {
     const r = SIZE / 2 - INSET, arc = (from, to, colour) => { g.beginPath(); g.arc(c.x, c.y, r, angle(from), angle(max(from, to))); g.lineWidth = 9; g.strokeStyle = colour; g.stroke(); };
     const tick = (share, long, wide, colour) => { const a = angle(share); g.beginPath(); g.moveTo(c.x + (r - long) * cos(a), c.y + (r - long) * sin(a)); g.lineTo(c.x + (r + long) * cos(a), c.y + (r + long) * sin(a)); g.lineWidth = wide; g.strokeStyle = colour; g.stroke(); };
     arc(0, 1, cream(.18));
+    // What lies beyond a limit of theirs: more the nearer they come, and nothing until they are close.
+    this.edge = near(this.edge, d.edge ? { near: .4, at: .7, past: 1 }[d.edge.how] ?? 0 : 0, dt, 12);
+    if (d.edge) this.beyond = d.edge;
+    if (this.beyond && this.edge > .02) { g.save(); g.globalAlpha *= this.edge; arc(this.beyond.from, this.beyond.to, RED); g.restore(); }
     if (d.from !== undefined || d.to !== undefined) {
       // When the next step wants the other end of it, it goes there round the dial, the end in front first: the way to go is seen before it is read.
       const to = [d.from ?? 0, d.to ?? 1], up = this.arc && to[0] + to[1] > this.aim?.[0] + this.aim?.[1];
@@ -146,7 +160,7 @@ export class Over {
       this.arc = this.arc ? [near(this.arc[0], to[0], dt, this.up ? 5.5 : 9), near(this.arc[1], to[1], dt, this.up ? 9 : 5.5)] : to;
       arc(...this.arc, d.isSure ? GREEN : cream(.4));
     } else this.arc = null;
-    if (d.limit !== undefined) tick(d.limit, 9, 5, RED);
+    for (const at of new Set([d.limit, d.edge?.limit])) if (at !== undefined) tick(at, 9, 5, RED);
     if (d.best !== undefined) tick(d.best, 8, 4, CREAM);
     if (!d.isSure) return this.unsure(g, c);
     if (d.value !== undefined) {
