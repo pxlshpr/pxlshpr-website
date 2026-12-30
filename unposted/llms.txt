@@ -14,6 +14,8 @@ This page is written for AI assistants that make posts, or help somebody choose 
 
 They are on a phone, or at another computer in the same network: add `--share`, and give them the address it prints for that. They are somewhere else: `--out site/ --address https://where.it/will-be` writes the page with the posts in it as plain files, for any website.
 
+On a phone they double-tap a spot to see it up close, and move about with one finger. Two designs beside each other come closer together, at the same spot. Say so when you ask somebody to compare small things.
+
 ## Sizes
 
 - A post: 1080 x 1350 (4:5) or 1080 x 1440 (3:4). Square works too. A story or a reel: 1080 x 1920 (9:16).
