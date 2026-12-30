@@ -7,7 +7,7 @@ This page is written for AI assistants that make posts, or help somebody choose 
 ## What to do
 
 1. Put the pictures and films into a folder, with names that say what goes together (below).
-2. `npx github:pxlshpr/Unposted ./posts --check` says in words what gets covered and what is cut off. Mend what matters, and run it again.
+2. `npx github:pxlshpr/Unposted ./posts --check` says in words what gets covered, what is cut off, and what doesn't go on as it should from one picture of a post to the next. Mend what matters, and run it again.
 3. `npx github:pxlshpr/Unposted ./posts --picture shots/` writes a PNG of every design in every place it is made for. Look at them yourself.
 4. Start the page and leave it running in the background: `npx github:pxlshpr/Unposted ./posts --no-open`. It prints its address: http://127.0.0.1:8540/, or the next port that is free.
 5. Give the person a link to each view they should look at, like `http://127.0.0.1:8540/#a=tide&s=story&on=duo`. What you change in the folder afterwards shows by itself: don't start it again.
@@ -67,13 +67,26 @@ With `designs`, only those are shown, in that order. One whose files are found b
 Everything stands behind the `#`, and only what differs from an iPhone with the first design in the feed has to be there.
 
 - `a`: a design's id. `b`: another one. `v`: `a`, `b` or `both`, which of them is seen
-- `s`: `home` (in the feed, as it is without it), `post` (opened from a link), `story`, `grid`, `reel`; `picture`, what isn't for Instagram
+- `i`: which picture of a post with several, from 1: `i=4`
+- `s`: `home` (in the feed, as it is without it), `post` (opened from a link), `story`, `grid`, `reel`; `strip`, all pictures of a post in a row as one; `sheet`, all of them small on one page; `picture`, what isn't for Instagram
 - `on`: `iphone`, `iphone-max`, `iphone-small`, `android`, `duo` (iPhone Duo, closed), `duo-open`, `duo-tall` (open, held upright), `tablet`, `tablet-tall`, `desktop`
 - `t`: `light` or `dark`. Without it the page goes by the reader's own device
-- `marks=1`: marks on what gets covered. `insta=0`: without Instagram's screen. `frame=0`: without the device
+- `full=1`: Instagram fills the phone it is looked at on, and the post is as large as it will really be. `marks=1`: marks on what gets covered, and on a strip a line at every cut. `insta=0`: without Instagram's screen. `frame=0`: without the device
 - `bleed=tide/post:8:edge`: 8 % of room around this design's post, made of its own edge (`edge`, `mirror`, `colour` or `blur`)
 
 Two designs beside each other as stories: `#a=tide&b=seven&v=both&s=story`.
+
+## A post to swipe through
+
+A post takes up to 20 pictures, all of one shape (the first one's). Drawn as one long picture and cut into slides, with things that run across the cuts, it pulls the thumb on: a strip.
+
+- Draw it at 1080 x 1440 (3:4) or 1080 x 1350 (4:5) a slide, and cut at exactly every 1080 pixels. Put the slides into a folder of their own as `01.png`, `02.png` …, or list them in `post` in unposted.json.
+- Or don't cut at all: one picture of 10800 x 1440 is shown as a post of ten. `"slides": 10` in unposted.json says so when its shape doesn't, and `--slides ready/` writes the ten files to upload.
+- Look at all of it yourself: `--picture strip.png --view "a=three&s=strip&marks=1"`. The cuts are marked.
+- On a phone give them `#a=three&full=1`: edge to edge, swiped with the thumb, which is how it has to be judged.
+- One strip against another: `#a=three&b=tide&full=1`. A tap on the picture goes from one to the other at the same slide, and nothing else moves. Side by side: `v=both`. As two long strips, one above the other: `s=strip&v=both`.
+- They can pick single slides: under each one in `s=strip` and `s=sheet` is a star. That comes back as `three/2`.
+- To post it from their phone: `#a=three&s=sheet` has "Save all 3" and "Copy caption". The phone gets the files as they are, all at once and in order. It takes an https address for that, and one line on your computer gives you one: "To post it" in https://github.com/pxlshpr/Unposted/blob/main/docs/REFERENCE.md#to-post-it. The words come from `caption`, so write them there.
 
 ## Pictures
 
@@ -95,7 +108,8 @@ npx github:pxlshpr/Unposted ./posts --picture shots/ --view "on=android&t=dark" 
 
 ## Good to know
 
-- `--check` looks at still pictures, and at the first one of several. Look at a film yourself: `--picture` with `--at`, and `marks=1` in the view.
+- `--check` looks at still pictures, at every one of a post. Look at a film yourself: `--picture` with `--at`, and `marks=1` in the view.
+- At the cuts of a strip it finds an edge that goes on higher or lower than it was, and small print that is cut through. It can't read, and drawing by hand may be off without its noticing: look at them yourself with `--picture cuts.png --view "a=night&s=strip&marks=1"`.
 - "Lies on something in the picture" is not always a fault: a heart over a loaf hides nothing. A name over an address does.
 - Whoever reaches the page can see the folder's pictures and films. It has no log-in: don't put it on the internet, that is what `--out` is for.
 - It can't post anything, knows no account, and has nothing to do with Instagram. Its screens are drawn by measuring, in December 2026.
