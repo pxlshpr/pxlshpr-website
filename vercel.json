@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/kit", "destination": "/mothership", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/cctv",

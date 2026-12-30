@@ -11,7 +11,7 @@ const bad = m => { console.error('✗ ' + m); process.exit(1); };
 const apps = fs.readdirSync(root + '/apps').filter(n => has(`apps/${n}/app.json`)).map(id => {
   try { return { id, ...JSON.parse(read(`apps/${id}/app.json`)) }; } catch (e) { bad(`apps/${id}/app.json: ${e.message}`); }
 }).sort((a, b) => a.order - b.order);
-const at = a => `/${a.id}${has(`apps/${a.id}/website`) ? '/journey' : ''}`; // an app with a website of its own here has that at /<id>, and its page of the journey one step in
+const at = a => `/${a.address || a.id}${has(`apps/${a.id}/website`) ? '/journey' : ''}`; // an app with a website of its own here has that at /<id>, and its page of the journey one step in; one renamed since has its page at `address`, its pictures and days stay under <id>
 const size = f => { // width and height of a webp, so that nothing jumps while it loads
   const b = fs.readFileSync(path.join(root, f)), k = b.toString('latin1', 12, 16);
   if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];

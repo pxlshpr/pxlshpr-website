@@ -1,5 +1,6 @@
 {
-  "name": "Kit",
+  "name": "Mothership",
+  "address": "mothership",
   "order": 7,
   "hue": "#D9DEF2",
   "deep": "#20253F",
@@ -30,7 +31,8 @@
       "at": "2026-11-25",
       "title": "Now called Kit",
       "words": "Renamed 22 minutes after midnight.",
-      "era": "Kit"
+      "era": "Kit",
+      "pic": "icon-first"
     },
     {
       "at": "2026-11-27",
@@ -66,17 +68,64 @@
       "at": "2026-12-27",
       "title": "Blank canvas",
       "words": "Say an idea, and a whole new project begins."
+    },
+    {
+      "at": "2026-12-29",
+      "title": "Now called Mothership",
+      "words": "In the pixels of this site. The ship on this page answers, and every chat is a small one in its app’s colour.",
+      "era": "Mothership",
+      "pic": "icon-now"
     }
   ],
   "brand": {
-    "names": [],
-    "colours": [
-      "#F3867F",
-      "#C56BE8",
-      "#4F8DF5",
-      "#5FDCB0",
-      "#1B1440"
+    "intro": "The big ship the small ones go out from and come back to. My own logo flies it.",
+    "names": [
+      {
+        "name": "Mothership",
+        "line": "Everyone aboard.",
+        "words": "Where the small ships come home to",
+        "bg": "#0D0C20",
+        "fg": "#FBBF24",
+        "picked": true
+      },
+      {
+        "name": "Hangar",
+        "line": "Built and kept here.",
+        "words": "Too close to Shipyard, and only about the work",
+        "bg": "#20253F",
+        "fg": "#D9DEF2"
+      },
+      {
+        "name": "Pilot",
+        "line": "One at the controls.",
+        "words": "Good to say out loud, but it leaves out everyone else on board",
+        "bg": "#FBBF24",
+        "fg": "#1F1235"
+      },
+      {
+        "name": "Crew",
+        "line": "All hands.",
+        "words": "Warm, and it is the chats. It leaves out my days",
+        "bg": "#C93F86",
+        "fg": "#FFF1F8"
+      }
     ],
-    "pictures": []
+    "colours": [
+      "#0D0C20",
+      "#F4F2FF",
+      "#FBBF24",
+      "#F472B6",
+      "#2DD4BF"
+    ],
+    "pictures": [
+      {
+        "src": "moods",
+        "words": "The moods of the ship, and of the small ones"
+      },
+      {
+        "src": "icons",
+        "words": "The icon at the size it is seen, and three that didn’t win"
+      }
+    ]
   }
 }

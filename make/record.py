@@ -29,7 +29,7 @@ APPS = {
     'scentuary': dict(dirs=['Scentuary'], names=['Scentuary', 'Spritz', 'Scentuary-pricing', 'BottleLab']),
     'pontiki': dict(dirs=['Pontiki'], names=['Pontiki', 'Tendril', 'physio-brand']),
     'baranki': dict(dirs=['Baranki'], names=['Baranki', 'Airworthy', 'pilot-brand']),
-    'kit': dict(dirs=['Kit'], names=['Kit', 'LifeKit', 'Tiller']),
+    'kit': dict(dirs=['Mothership'], names=['Mothership', 'Kit', 'LifeKit', 'Tiller']),
     'plae': dict(dirs=['Plae'], names=['Plae', 'Vista']),
     'flick': dict(dirs=['Flick'], names=['Flick']),
     'site': dict(dirs=['pxlshpr', 'pipeline-share'], names=['pxlshpr', 'pxlshpr-website', 'pxlshpr-site-new', 'pipeline-share']),
