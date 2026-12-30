@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-posts="own">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F3EFFC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#170C2B" media="(prefers-color-scheme: dark)">
+<title>Unposted: see it before you post it</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'"><base href="/unposted/"><meta name="apple-mobile-web-app-title" content="Unposted"><link rel="canonical" href="https://pxlshpr.app/unposted"><meta name="description" content="Your picture or film in Instagram’s own screens, on every device, one against the other. It stays in your browser."><meta property="og:type" content="website"><meta property="og:url" content="https://pxlshpr.app/unposted"><meta property="og:title" content="Unposted: see it before you post it"><meta property="og:description" content="Your picture or film in Instagram’s own screens, on every device, one against the other. It stays in your browser."><meta property="og:image" content="https://pxlshpr.app/unposted/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/handjet.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tool-142dab56.css">
+<link rel="preload" as="image" href="demo/tide-post.webp" fetchpriority="high">
+<i id="probe" style="background:#fff"></i><i id="probe2"></i>
+
+<header class="top">
+  <a class="brand" id="brand" href="about" aria-label="What Unposted does"></a>
+  <div class="names"><b id="name" dir="auto"></b><small id="note" dir="auto"></small><button id="chip" hidden></button></div>
+  <button class="knob" id="star" aria-label="Pick this one" aria-pressed="false"></button>
+  <button class="knob" id="compare" aria-label="Compare two" aria-pressed="false"></button>
+  <button class="knob" id="full" aria-label="Fill the screen"></button>
+  <button class="knob" id="open" aria-label="Settings" aria-expanded="false"></button>
+</header>
+
+<div class="ab" id="ab" role="group" aria-label="Which of the two" hidden>
+  <button data-side="a"><i>A</i><span id="nameA" dir="auto"></span></button>
+  <button data-side="b"><i>B</i><span id="nameB" dir="auto"></span></button>
+  <button data-side="both"><span>Both</span></button>
+</div>
+
+<main id="stage">
+  <div class="slot" id="a"></div>
+  <div class="slot" id="b" hidden></div>
+  <div class="empty" id="empty" hidden></div>
+</main>
+
+<nav class="screens" id="screens" aria-label="Where it is seen"></nav>
+<nav class="strip-of" id="strip" aria-label="The posts"></nav>
+
+<aside class="panel" id="panel" aria-label="Settings">
+  <header id="grip"><b>How it’s shown</b><button class="knob" id="shut" aria-label="Close"></button></header>
+  <div class="inside" id="inside"></div>
+</aside>
+<button class="knob" id="back" aria-label="Back to the tool" hidden></button>
+<dialog class="made" id="made" aria-label="The picture"><header><b>There it is</b><button class="knob" id="put" aria-label="Close"></button></header><div id="pics"></div><button class="go" id="send"></button><p id="hint"></p></dialog>
+<button class="says" id="says" hidden></button>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="application/json" id="list">{"title":"Low Tide Bakery","account":{"name":"lowtide.bakery","title":"Low Tide Bakery","place":"Quay Street","bio":"Bread on Sundays, till it’s gone.","link":"lowtide.example","posts":48,"followers":1204,"following":87},"designs":[{"id":"tide","name":"Low tide","note":"The loaf as the sun","post":{"w":1080,"h":1350,"files":[{"src":"tide-post.webp","film":false,"w":1080,"h":1350,"v":"my9txrad"}]},"story":{"w":1080,"h":1920,"files":[{"src":"tide-story.webp","film":false,"w":1080,"h":1920,"v":"my9txr9y"}]},"reel":null,"sticker":{"text":"ORDER","x":0.5,"y":0.93},"caption":"Bread at low tide. Sundays from 7, till it’s gone.\n\n#bakery #sourdough"},{"id":"seven","name":"Seven sharp","note":"The hour, as big as it goes","post":{"w":1080,"h":1350,"files":[{"src":"seven-post.webp","film":false,"w":1080,"h":1350,"v":"my9txr9y"}]},"story":{"w":1080,"h":1920,"files":[{"src":"seven-story.webp","film":false,"w":1080,"h":1920,"v":"my9txrad"}]},"reel":null,"sticker":{"text":"ORDER","x":0.5,"y":0.93},"caption":"Bread at low tide. Sundays from 7, till it’s gone.\n\n#bakery #sourdough"},{"post":{"w":1080,"h":1350,"files":[{"src":"three-loaves-post-1.webp","film":false,"w":1080,"h":1350,"v":"my9txrb3"},{"src":"three-loaves-post-2.webp","film":false,"w":1080,"h":1350,"v":"my9txrb3"},{"src":"three-loaves-post-3.webp","film":false,"w":1080,"h":1350,"v":"my9txrb3"}]},"story":null,"reel":null,"id":"three","name":"Three loaves","note":"One to swipe through","sticker":{"text":"ORDER","x":0.5,"y":0.93},"caption":"Bread at low tide. Sundays from 7, till it’s gone.\n\n#bakery #sourdough"},{"id":"waves","name":"Waves","note":"The same, moving","post":null,"story":{"w":720,"h":1280,"files":[{"src":"waves-reel.mp4","film":true,"w":720,"h":1280,"v":"my9zqdkw"}]},"reel":{"w":720,"h":1280,"files":[{"src":"waves-reel.mp4","film":true,"w":720,"h":1280,"v":"my9zqdkw"}]},"sticker":{"text":"ORDER","x":0.5,"y":0.93},"caption":"Bread at low tide. Sundays from 7, till it’s gone.\n\n#bakery #sourdough"}],"pairs":[{"a":"tide","b":"seven","why":"The place, or the hour?"}],"picks":[],"counts":{"likes":214,"comments":18,"reposts":31,"sends":46},"ago":"2 hours ago","start":"","says":"","hello":"","checks":true}</script>
+<script src="gsap.js"></script>
+<script type="module" src="tool-b60da784.js"></script>
+</html>

@@ -1,0 +1,105 @@
+# Unposted
+
+> Shows a post before it is posted: pictures and films from a folder, in Instagram's screens (the feed, an opened post, a story, a reel, the profile's grid), on phones, foldables, tablets and computers, one design against another, with what Instagram's buttons and words cover. It runs on the computer it is started on, needs Node 20 or later, and sends nothing anywhere. MIT. Source: https://github.com/pxlshpr/Unposted
+
+This page is written for AI assistants that make posts, or help somebody choose between them. It is enough to work with Unposted; the links at the end have more.
+
+## What to do
+
+1. Put the pictures and films into a folder, with names that say what goes together (below).
+2. `npx github:pxlshpr/Unposted ./posts --check` says in words what gets covered and what is cut off. Mend what matters, and run it again.
+3. `npx github:pxlshpr/Unposted ./posts --picture shots/` writes a PNG of every design in every place it is made for. Look at them yourself.
+4. Start the page and leave it running in the background: `npx github:pxlshpr/Unposted ./posts --no-open`. It prints its address: http://127.0.0.1:8540/, or the next port that is free.
+5. Give the person a link to each view they should look at, like `http://127.0.0.1:8540/#a=tide&s=story&on=duo`. What you change in the folder afterwards shows by itself: don't start it again.
+
+They are on a phone, or at another computer in the same network: add `--share`, and give them the address it prints for that. They are somewhere else: `--out site/ --address https://where.it/will-be` writes the page with the posts in it as plain files, for any website.
+
+## Sizes
+
+- A post: 1080 x 1350 (4:5) or 1080 x 1440 (3:4). Square works too. A story or a reel: 1080 x 1920 (9:16).
+- The profile's grid shows 3:4. A 4:5 post loses 34 of its 1080 pixels on either side there, a square one 135.
+- Story and reel: no words in the top 14 % (250 pixels) and the bottom 20 % (340 pixels).
+- A post opened from a link has Instagram's white buttons over the right tenth of the picture, from about the middle down, and on a small iPhone the account's name over its foot. On something light they can't be seen; words under them can't be read.
+
+## Names
+
+- The shape says what a file is: a post, a story when it is tall, a reel when it is a tall film. A word in the name goes before that: `post`, `feed`, `square`, `carousel`, `story`, `stories`, `reel`, `reels`.
+- What has the same name otherwise is one design: `tide-post.png` and `tide-story.png` are "Tide".
+- A folder is one design as well: `loaves/1.png`, `loaves/2.png`, `loaves/3.png` make one post to swipe through. Without a folder the number stands behind the kind: `loaves-post-1.png`, `loaves-post-2.png`.
+- A number without a kind is a part of the name: `loaf-1.png` and `loaf-2.png` are two designs.
+- `tide-post-v2.png`, `tide-post-v3.png`: only the newest is shown.
+- `avatar.png` is the account's picture. `caption.txt` holds the words under every post, `tide.txt` those of one design.
+- Left out: names that begin with `avatar`, `profile`, `icon`, `logo`, `favicon`, `cover` or `thumb`, names that begin with `.` or `_`, and what is narrower than 200 pixels.
+- Pictures: png, jpg, webp, gif, avif, svg. Films: mp4, mov, m4v, webm; MP4 with H.264 plays everywhere.
+
+A design's id is its name in small letters with - for everything else: "Low tide" is `low-tide`. With an `unposted.json` it is the `id` that stands there. Links use ids, and every command prints each design with its own, as `#a=low-tide`.
+
+A HEIC from an iPhone isn't shown by most browsers: save it as JPG or PNG. The command names what it had to leave out.
+
+## unposted.json
+
+In the folder, if you want to say more. All of it is optional.
+
+```json
+{
+  "title": "Low Tide Bakery",
+  "account": { "name": "lowtide.bakery", "title": "Low Tide Bakery", "place": "Quay Street", "picture": "face.png", "bio": "Bread on Sundays.", "link": "lowtide.example", "posts": 48, "followers": 1204, "following": 87 },
+  "caption": "Bread at low tide. Sundays from 7.",
+  "counts": { "likes": 214, "comments": 18, "reposts": 31, "sends": 46 },
+  "sticker": "ORDER",
+  "designs": [
+    { "id": "tide", "name": "Low tide", "note": "The loaf as the sun", "post": "tide-post.png", "story": "tide-story.png" },
+    { "id": "three", "name": "Three loaves", "post": ["rye.png", "wheat.png", "seed.png"], "caption": "Which one?" },
+    { "id": "waves", "name": "Waves", "reel": "waves.mp4" }
+  ],
+  "pairs": [{ "a": "tide", "b": "three", "why": "One loaf, or all of them?" }]
+}
+```
+
+With `designs`, only those are shown, in that order. One whose files are found by their names needs only its `id`. Paths are from the folder.
+
+## Links
+
+Everything stands behind the `#`, and only what differs from an iPhone with the first design in the feed has to be there.
+
+- `a`: a design's id. `b`: another one. `v`: `a`, `b` or `both`, which of them is seen
+- `s`: `home` (in the feed, as it is without it), `post` (opened from a link), `story`, `grid`, `reel`
+- `on`: `iphone`, `iphone-max`, `iphone-small`, `android`, `duo` (iPhone Duo, closed), `duo-open`, `duo-tall` (open, held upright), `tablet`, `tablet-tall`, `desktop`
+- `t`: `light` or `dark`. Without it the page goes by the reader's own device
+- `marks=1`: marks on what gets covered. `insta=0`: without Instagram's screen. `frame=0`: without the device
+- `bleed=tide/post:8:edge`: 8 % of room around this design's post, made of its own edge (`edge`, `mirror`, `colour` or `blur`)
+
+Two designs beside each other as stories: `#a=tide&b=seven&v=both&s=story`.
+
+## Pictures
+
+```sh
+npx github:pxlshpr/Unposted ./posts --picture tide.png --view "a=tide&s=post&on=iphone-small&marks=1"
+npx github:pxlshpr/Unposted ./posts --picture both.png --view "a=tide&b=seven&v=both" --ground "#f4f1ea"
+npx github:pxlshpr/Unposted ./posts --picture shots/                              # every design, in every place it is made for
+npx github:pxlshpr/Unposted ./posts --picture shots/ --view "on=android&t=dark"   # the same, on this device
+```
+
+`--view` takes what stands behind the `#`. `--ground`: `white` (as it is), `black`, `own` (the colour at the picture's edge), a colour, or `none`. `--at 2.5`: where a film stands, in seconds. It uses a browser that is there already: on a Mac the system's own, elsewhere Chrome, Edge, Brave, Chromium or Firefox. `UNPOSTED_BROWSER=/path/to/it` says where one is.
+
+## When somebody has to choose
+
+- Give them one link with two designs (`v=both`), and one question.
+- `pairs` in unposted.json puts such questions on the page.
+- They pick with the star. With `--picks picks.json` their picks are written into that file in the folder; without it they can copy them and send them to you.
+- `"checks": false` in unposted.json leaves out what gets covered, for somebody who only chooses. `"hello": "…"` is said once on a phone, beside the row of designs.
+
+## Good to know
+
+- `--check` looks at still pictures, and at the first one of several. Look at a film yourself: `--picture` with `--at`, and `marks=1` in the view.
+- "Lies on something in the picture" is not always a fault: a heart over a loaf hides nothing. A name over an address does.
+- Whoever reaches the page can see the folder's pictures and films. It has no log-in: don't put it on the internet, that is what `--out` is for.
+- It can't post anything, knows no account, and has nothing to do with Instagram. Its screens are drawn by measuring, in December 2026.
+
+## More
+
+- [Reference](https://github.com/pxlshpr/Unposted/blob/main/docs/REFERENCE.md): every option, name and field
+- [How each screen was measured](https://github.com/pxlshpr/Unposted/blob/main/docs/SCREENS.md), and how sure it is
+- [How it works](https://github.com/pxlshpr/Unposted/blob/main/docs/HOW-IT-WORKS.md)
+- [In the browser, with your own pictures](https://pxlshpr.app/unposted)
+- [What it does, with a film](https://pxlshpr.app/unposted/about)
