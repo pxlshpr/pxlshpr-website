@@ -58,6 +58,8 @@ In the folder, if you want to say more. All of it is optional.
 }
 ```
 
+What isn't for Instagram, like a poster, a shirt or a flyer, can stand beside the posts: `"picture": "shirt.png"` in a design, or a list of files, or `{ "files": "shirt.png", "note": "…" }`. It is shown as it is, on a tab of its own, and `"pictures": "T-shirts"` at the top says what that tab is called. Only `unposted.json` can say so, no file name does.
+
 With `designs`, only those are shown, in that order. One whose files are found by their names needs only its `id`. Paths are from the folder.
 
 ## Links
@@ -65,7 +67,7 @@ With `designs`, only those are shown, in that order. One whose files are found b
 Everything stands behind the `#`, and only what differs from an iPhone with the first design in the feed has to be there.
 
 - `a`: a design's id. `b`: another one. `v`: `a`, `b` or `both`, which of them is seen
-- `s`: `home` (in the feed, as it is without it), `post` (opened from a link), `story`, `grid`, `reel`
+- `s`: `home` (in the feed, as it is without it), `post` (opened from a link), `story`, `grid`, `reel`; `picture`, what isn't for Instagram
 - `on`: `iphone`, `iphone-max`, `iphone-small`, `android`, `duo` (iPhone Duo, closed), `duo-open`, `duo-tall` (open, held upright), `tablet`, `tablet-tall`, `desktop`
 - `t`: `light` or `dark`. Without it the page goes by the reader's own device
 - `marks=1`: marks on what gets covered. `insta=0`: without Instagram's screen. `frame=0`: without the device
