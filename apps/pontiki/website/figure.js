@@ -99,7 +99,7 @@ const gone = Array.from({ length: 9 }, (_, i) => `rgba(0,0,0,${1 - ease(i / 8)})
 
 // The figure ----------------------------------------------------------------------------------------------------------------------------------
 /** Draws it. `stage` is the colour behind it, which cuts near limbs out of far ones. Gives back where every joint is. */
-export function figure(g, p, t, e, ink, stage, { over = true } = {}) {
+export function figure(g, p, t, e, ink, stage, { over = true, held = null } = {}) {
   const q = pose(p, t), at = i => see(e, q[i * 3], q[i * 3 + 1], q[i * 3 + 2]), J = {}, H = { L: [], R: [] };
   for (const n of NAMES) J[n] = at(AT[n]);
   for (const s of ['L', 'R']) for (let i = 0; i < 21; i++) H[s].push(at(HAND[s] + i));
@@ -142,13 +142,15 @@ export function figure(g, p, t, e, ink, stage, { over = true } = {}) {
   parts.sort((a, b) => b.d - a.d);
   const hands = ['L', 'R'].sort((a, b) => H[b][0].d - H[a][0].d), behind = s => H[s][0].d > (J.neck.d + J.root.d) / 2 + .012 && !FINGERS.some(f => has(f + s));
   const hand = s => {
-    const h = H[s], lit = has('hand' + s) || FINGERS.some(f => has(f + s)), quiet = s === away ? ink.far : ink.body, fade = moves(s) ? null : still, out = [];
+    const grips = held?.side === s, h = grips ? closed(H[s]) : H[s], lit = has('hand' + s) || FINGERS.some(f => has(f + s)), quiet = s === away ? ink.far : ink.body, fade = moves(s) ? null : still, out = [];
     const palm = [[0, .0140], [1, .0105], [5, .0092], [9, .0094], [13, .0090], [17, .0084]].map(([i, r]) => round(h[i], r));
     out.push({ paths: [hull(palm)], d: palm.reduce((n, c) => n + c.d, 0) / 6, fill: lit ? spread(g, palm[0], palm[3], [blend(ink.middle, ink.tip, .3), blend(ink.middle, ink.tip, .7)]) : quiet, cut: .7, fade });
     FINGERS.forEach((f, n) => {
       const base = f === 'thumb' ? .0100 : f === 'little' ? .0076 : .0086, c = [1, 2, 3, 4].map((j, i) => round(h[n * 4 + j], base * (1 - i * .09)));
       out.push({ paths: [capsule(c[0], c[1]), capsule(c[1], c[2]), capsule(c[2], c[3])], d: (c[1].d + c[2].d + c[3].d) / 3 - .0012, fill: lit ? spread(g, c[0], c[3], [blend(ink.middle, ink.tip, .72), ink.tip]) : quiet, cut: .55, fade });
     });
+    // Round something: the thumb behind it, the fingers in front.
+    if (grips) { const [palm, thumb, ...four] = out; return [palm, thumb, { draw: held.draw, fade }, ...four.sort((a, b) => b.d - a.d)]; }
     return out.sort((a, b) => b.d - a.d);
   };
   const all = [...hands.filter(behind).flatMap(hand), ...parts, ...hands.filter(s => !behind(s)).flatMap(hand)], cut = max(1, e.s * .0076);
@@ -159,6 +161,7 @@ export function figure(g, p, t, e, ink, stage, { over = true } = {}) {
     const top = hull(p.stool.map(c => round(see(e, c[0], c[1], c[2]), .013))); g.lineJoin = 'round'; g.lineWidth = cut * 2; g.strokeStyle = stage; g.stroke(top); g.fillStyle = ink.far; g.fill(top);
   }
   const paint = (c, o, shade) => {
+    if (o.draw) { if (!shade) o.draw(c, H); return; }
     c.lineJoin = 'round';
     if (o.cut) { c.lineWidth = cut * 2 * o.cut; c.strokeStyle = shade ?? stage; for (const s of o.paths) c.stroke(s); }
     c.fillStyle = shade ?? o.fill; for (const s of o.paths) c.fill(s);
@@ -166,7 +169,7 @@ export function figure(g, p, t, e, ink, stage, { over = true } = {}) {
   if (all.some(o => o.fade)) {
     // It is one finished drawing before any of it fades, and how much of each place is there goes by what is in front.
     const m = g.getTransform(), [layer, veil] = [0, 1].map(i => { const c = spare(i, g.canvas); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.setTransform(m); return c; });
-    for (const o of all) { paint(layer, o); veil.globalCompositeOperation = 'destination-out'; paint(veil, o, '#000'); veil.globalCompositeOperation = 'source-over'; paint(veil, o, o.fade ?? '#000'); }
+    for (const o of all) { paint(layer, o); if (o.draw) { o.draw(veil, H); continue; } veil.globalCompositeOperation = 'destination-out'; paint(veil, o, '#000'); veil.globalCompositeOperation = 'source-over'; paint(veil, o, o.fade ?? '#000'); }
     layer.setTransform(1, 0, 0, 1, 0, 0); layer.globalCompositeOperation = 'destination-in'; layer.drawImage(veil.canvas, 0, 0);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer.canvas, 0, 0); g.restore();
   } else for (const o of all) paint(g, o);
@@ -176,6 +179,13 @@ export function figure(g, p, t, e, ink, stage, { over = true } = {}) {
     g.fillStyle = ink.joint; for (const j of dots) g.fill(disc(J[j].x, J[j].y, J[j].k * .0092));
   }
   return { J, H };
+}
+/** A hand closed round something: every finger folded back over itself, the thumb laid across. */
+export function closed(h) {
+  const o = h.slice(), a = h[2], c = cos(.32), s = sin(.32);
+  for (const n of [1, 2, 3, 4]) { const [p, q] = [h[n * 4 + 1], h[n * 4 + 2]]; o[n * 4 + 3] = between(q, p, .2); o[n * 4 + 4] = between(q, p, .45); }
+  for (const i of [3, 4]) { const x = h[i].x - a.x, y = h[i].y - a.y; o[i] = { ...h[i], x: a.x + (x * c - y * s) * .92, y: a.y + (x * s + y * c) * .92 }; }
+  return o;
 }
 const spares = [];
 function spare(i, like) {
@@ -292,20 +302,39 @@ export function miceIn(g, J, p, wake, lay, o = {}) {
   return him;
 }
 export function mouseIn(g, J, where, wake, lay, { big = 1.35, size: small = 1, ...paint } = {}) {
+  const at = lies(J, where, wake, lay, big, small); if (!at) return null;
+  g.save(); g.transform(...at.m); mouse(g, wake, wake, { ...paint, tail: paint.edge ? null : at.tail }); const m = g.getTransform(); g.restore(); return m;
+}
+/** Where that is: from his own measure into the picture, and where his tail holds on, in his own. */
+function lies(J, where, wake, lay, big, small) {
   const at = bed(J, where), long = hypot(at.b.x - at.a.x, at.b.y - at.a.y), unit = at.unit * big * small * mix(.86, 1, upOf(wake));
   // A small one has room beside the big one further from the joint they share.
   if (small < 1) at.along += { shoulder: -.08, upperArm: .1 }[where.split('.')[0]] ?? 0;
   if (at.sure || !(where in lay)) lay[where] = at.way;
   if (unit * 252 < 6 * small || long < unit / big * 150) return null;
-  g.save();
   const run = atan2(at.b.y - at.a.y, at.b.x - at.a.x) - Math.PI / 2, front = lay[where], level = levelOf(run, front > 0, wake) * front, in_ = (at.out + 24) * Math.abs(sin(level));
-  g.translate(mix(at.a.x, at.b.x, at.along), mix(at.a.y, at.b.y, at.along)); g.rotate(run);
-  g.scale(unit * front, unit); g.translate(at.out - in_, 0);
   // Asleep he lies level, whichever way the limb runs. His tail still holds on where it did.
-  g.translate(32, 4); g.rotate(level); g.translate(-32, -4);
+  const m = new DOMMatrix().translate(mix(at.a.x, at.b.x, at.along), mix(at.a.y, at.b.y, at.along)).rotate(run * 180 / Math.PI).scale(unit * front, unit).translate(at.out - in_, 0).translate(32, 4).rotate(level * 180 / Math.PI).translate(-32, -4);
   const tx = -at.out + in_ - 32, ty = long * (1 - at.along) / unit - 4, c = cos(-level), s = sin(-level);
-  mouse(g, wake, wake, { ...paint, tail: paint.edge ? null : [tx * c - ty * s + 32, tx * s + ty * c + 4] });
-  const m = g.getTransform(); g.restore(); return m;
+  return { m: [m.a, m.b, m.c, m.d, m.e, m.f], tail: [tx * c - ty * s + 32, tx * s + ty * c + 4] };
+}
+/**
+ * On his way to the shoulder (App/Design/MouseInBody.swift, `Climb`): at 0 he sleeps in a ball in the crook of the elbow, then he rolls up the arm, once round himself, and at 1
+ * he is up on the shoulder, where `mouseIn` has him. Gives back where he is.
+ */
+export function climb(g, J, side, way, wake, lay, { big = 1.35 } = {}) {
+  const where = 'shoulder.' + (side === 'L' ? 'left' : 'right'); if (way >= 1) return mouseIn(g, J, where, wake, lay, { big });
+  const to = lies(J, where, wake, lay, big, 1); if (!to) return null;
+  const S = J['shoulder' + side], E = J['elbow' + side], W = J['wrist' + side], M = new DOMMatrix(to.m), front = lay[where], trunk = hypot(J.neck.x - J.root.x, J.neck.y - J.root.y), mid = ([a, b, c, d, e, f]) => [a * 32 + c * 4 + e, b * 32 + d * 4 + f];
+  // On top of the forearm, nose to the elbow or away from it, as his back is on the shoulder.
+  let run = atan2(W.y - E.y, W.x - E.x); const out = W.x < E.x ? -1 : 1; if (out < 0) run += Math.PI;
+  const small = bed(J, where).unit * big * .86, up = trunk * .062 + (groundOf(0, 0, -Math.PI / 2) + 32 - 9) * small, seat = [E.x + (trunk * .18 * cos(run) * out + up * sin(run)), E.y + (trunk * .18 * sin(run) * out - up * cos(run))];
+  const from = -front * Math.PI / 2 + run * .75, p = clamp(way), k = Math.exp(mix(Math.log(small), Math.log(hypot(M.c, M.d)), p)), [x, y] = mid(to.m);
+  // The long way round.
+  let end = atan2(-M.c, M.d); while ((end - from) * -front < Math.PI) end -= front * TAU; while ((end - from) * -front > Math.PI * 3) end += front * TAU;
+  const bow = Math.sign(J.neck.x - S.x) * trunk * .11 * sin(Math.PI * p), m = new DOMMatrix().translate(mix(seat[0], x, p) + bow, mix(seat[1], y, p)).rotate(mix(from, end, p) * 180 / Math.PI).scale(k * front, k).translate(-32, -4);
+  const w = wake * ease(part(p, .1, .95)), holds = m.inverse().transformPoint(new DOMPoint(E.x, E.y)), hangs = ease(part(p, .6, 1)), rest = [2, size(clamp(w, .6, 1.08))[0]];
+  g.save(); g.transform(m.a, m.b, m.c, m.d, m.e, m.f); mouse(g, w, w, { tail: [mix(rest[0], holds.x, hangs), mix(rest[1], holds.y, hangs)] }); const is = g.getTransform(); g.restore(); return is;
 }
 /** A set filling up, or a hold: he runs round it with his tail behind him. */
 export function ring(g, x, y, r, share, ink = INK) {
@@ -324,14 +353,20 @@ export function goesRound(g, p, e) {
   const at = Array.from({ length: 24 }, (_, i) => figure(g, p, i / 24 * p.long, e, onYellow(YELLOW), YELLOW, { over: false }).H.R[9]), x = at.map(q => q.x), y = at.map(q => q.y);
   return { x: (min(...x) + max(...x)) / 2, y: (min(...y) + max(...y)) / 2, u: (max(...x) - min(...x)) / 2 };
 }
-/** The pot, what is cooking in it, and the spoon in their hand (App/First/Stirring.swift has the same). Draw it over the figure. */
-export function pot(g, { x, y: middle, u }, hand) {
-  const y = middle + .67 * u, w = .88 * u, h = .24 * u, foot = y + 1.05 * u, side = w - .052 * u, dip = { x: x + (hand.x - x) * .58, y: y + (hand.y - middle) * .5 + .03 * u };
-  const oval = (cx, cy, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill(); };
-  oval(x, y, w, h, INK); oval(x, y + .02 * u, w - .105 * u, h - .058 * u, '#E9762B');
-  g.lineCap = 'round'; g.strokeStyle = '#B9793F'; g.lineWidth = .09 * u; g.beginPath(); g.moveTo(hand.x + (hand.x - dip.x) * .35, hand.y - .24 * u); g.lineTo(dip.x, dip.y); g.stroke();
-  oval(dip.x, dip.y + .026 * u, .136 * u, .047 * u, '#D9611B');
-  // Its front, over the spoon.
+const OF_POT = ({ x, y, u }) => ({ x, u, y: y + .67 * u, w: .88 * u, h: .24 * u });
+const dipOf = ({ x, y, u }, hand) => ({ x: x + (hand.x - x) * .555, y: y + .686 * u + (hand.y - y) * .25 });
+const oval = (g, x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); };
+/** The pot and what is cooking in it, behind the hand that stirs (App/First/Stirring.swift has the same). */
+export function potBehind(g, stove) { const { x, y, u, w, h } = OF_POT(stove); oval(g, x, y, w, h, INK); oval(g, x, y + .02 * u, w - .105 * u, h - .058 * u, '#E9762B'); }
+/** What `figure` is given for the hand to close round: the spoon goes between the thumb and the fingers, down to where it stirs. */
+export const spoon = stove => ({ side: 'R', draw(g, { R }) {
+  const { u } = stove, h = closed(R), [a, b] = [9, 13].map(i => between(h[i], h[i + 1], .52)), grip = between(a, b, .5), dip = dipOf(stove, R[9]), l = hypot(grip.x - dip.x, grip.y - dip.y);
+  oval(g, dip.x, dip.y + .01 * u, .136 * u, .047 * u, '#D9611B');
+  g.lineCap = 'round'; g.strokeStyle = '#B9793F'; g.lineWidth = .09 * u; g.beginPath(); g.moveTo(grip.x + (grip.x - dip.x) / l * .48 * u, grip.y + (grip.y - dip.y) / l * .48 * u); g.lineTo(dip.x, dip.y - .035 * u); g.stroke();
+} });
+/** Its front, over all of it. */
+export function potBefore(g, stove) {
+  const { x, y, u, w, h } = OF_POT(stove), foot = y + 1.05 * u, side = w - .052 * u;
   g.fillStyle = INK; g.beginPath(); g.moveTo(x - w, y); g.ellipse(x, y, w, h, 0, Math.PI, 0, true); g.lineTo(x + side, foot - .26 * u); g.quadraticCurveTo(x + side - .02 * u, foot - .02 * u, x + w - .37 * u, foot);
   g.lineTo(x - w + .37 * u, foot); g.quadraticCurveTo(x - side + .02 * u, foot - .02 * u, x - side, foot - .26 * u); g.closePath(); g.fill();
   for (const s of [-1, 1]) { g.beginPath(); g.roundRect(x + s * (w + .063 * u) - .136 * u, y + .25 * u, .272 * u, .136 * u, .068 * u); g.fill(); }

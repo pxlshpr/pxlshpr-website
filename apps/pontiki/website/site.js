@@ -1,4 +1,4 @@
-import { load, moment, awake, eye, figure, lines, miceIn, ring, pot, goesRound, onStage, onYellow, mix, clamp, ease, part, INK, CREAM, YELLOW } from './figure.js';
+import { load, moment, awake, eye, figure, lines, miceIn, climb, ring, potBehind, spoon, potBefore, goesRound, onStage, onYellow, mix, clamp, ease, part, INK, CREAM, YELLOW } from './figure.js';
 
 // Scrolling is the movement. Each canvas is drawn only while it can be seen, and only when what is in it has changed.
 const moves = document.documentElement.classList.contains('moves'), $ = (s, o = document) => o.querySelector(s), $$ = (s, o = document) => [...o.querySelectorAll(s)];
@@ -69,9 +69,11 @@ load('stir').then(clip => {
     // Through the mouse, and into the dark he is made of.
     const z = ease(part(at, .82, .985)), wide = Math.hypot(w, h);
     const draw = () => {
-      const { J, H } = figure(g, p, t, e, onYellow(stage), stage);
-      pot(g, stove, H.R[9]);
-      return miceIn(g, J, p, awake(p, t), lay, { big: 1.1 });
+      potBehind(g, stove);
+      const { J } = figure(g, p, t, e, onYellow(stage), stage, { held: spoon(stove) });
+      potBefore(g, stove);
+      // He sleeps in the crook of the elbow, and the first rep fetches him up to the shoulder, which is what it is for.
+      climb(g, J, 'R', moves ? ease(part(at, FROM + .015, FROM + .115)) : 1, awake(p, t), lay, { big: 1.1 });
     };
     if (z > 0) {
       const m = figure(g, p, t, e, onYellow(stage), stage, { over: false }), him = miceIn(ghost, m.J, p, 1, lay, { big: 1.1 });
