@@ -129,13 +129,17 @@ export class Over {
   number(g, seen, m, bones, w, h, top, dt) {
     const d = m?.dial ?? m?.ring, at = d && seen.J[joint(d.seat)];
     if (!d || !(at?.c > .15)) { this.there = max(0, (this.there ?? 0) - dt * 5); if (!this.there) { this.key = null; this.at = null; } return; }
-    if (d.key !== this.key) { this.key = d.key; this.way = null; this.at = null; this.arc = null; this.gone = null; this.there = 0; this.edge = 0; this.beyond = null; }
+    if (d.key !== this.key) { this.key = d.key; this.way = null; this.at = null; this.held = null; this.better = 0; this.arc = null; this.gone = null; this.there = 0; this.edge = 0; this.beyond = null; }
     this.there = min(1, this.there + dt * 5);
-    const places = room(at, seen, bones, w, h, top), best = places.reduce((b, p, i) => p.clear > places[b].clear ? i : b, 0);
-    // Enough of a difference to be worth moving for, each time.
-    if (this.way === null || places[best].clear > places[this.way].clear + 24) this.way = best;
+    // Its joint has some room, as on a leash: only what goes past it takes the dial along, which has to be read.
+    const off = this.held ? hypot(at.x - this.held.x, at.y - this.held.y) : 0, k = off > 16 ? 16 / off : 1;
+    this.held = this.held ? { x: at.x + (this.held.x - at.x) * k, y: at.y + (this.held.y - at.y) * k } : { x: at.x, y: at.y };
+    const places = room(this.held, seen, bones, w, h, top), best = places.reduce((b, p, i) => p.clear > places[b].clear ? i : b, 0);
+    // Another side of it has to be a good deal better, and for a while.
+    this.better = this.way !== null && places[best].clear > places[this.way].clear + 24 ? (this.better ?? 0) + dt : 0;
+    if (this.way === null || this.better > .6) { this.way = best; this.better = 0; }
     const to = places[this.way];
-    this.at = this.at ? { x: near(this.at.x, to.x, dt, 11), y: near(this.at.y, to.y, dt, 11) } : { x: to.x, y: to.y };
+    this.at = this.at ? { x: near(this.at.x, to.x, dt, 8), y: near(this.at.y, to.y, dt, 8) } : { x: to.x, y: to.y };
     const c = this.at, far = max(hypot(c.x - at.x, c.y - at.y), 1), reach = max(far - SIZE / 2, 0) / far;
     g.save(); g.globalAlpha = ease(this.there); g.lineCap = 'round';
     g.beginPath(); g.moveTo(at.x, at.y); g.lineTo(at.x + (c.x - at.x) * reach, at.y + (c.y - at.y) * reach); g.lineWidth = 2; g.strokeStyle = cream(.6); g.stroke();
