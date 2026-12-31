@@ -1,4 +1,4 @@
-import { load, moment, awake, eye, figure, lines, miceIn, climb, ring, potBehind, spoon, potBefore, goesRound, onStage, onYellow, mix, clamp, ease, part, INK, CREAM, YELLOW } from './figure.js';
+import { load, moment, awake, eye, figure, lines, miceIn, climb, ring, potBehind, spoon, potBefore, goesRound, onYellow, mix, clamp, ease, part, INK, YELLOW } from './figure.js';
 
 // Scrolling is the movement. Each canvas is drawn only while it can be seen, and only when what is in it has changed.
 const moves = document.documentElement.classList.contains('moves'), $ = (s, o = document) => o.querySelector(s), $$ = (s, o = document) => [...o.querySelectorAll(s)];
@@ -52,7 +52,7 @@ const follow = (was, to, step) => Math.abs(to - was) < .0002 ? to : mix(was, to,
 // The rep -------------------------------------------------------------------------------------------------------------------------------------
 load('stir').then(clip => {
   const el = $('#rep'), canvas = $('.rep canvas'), slot = $('.rep .slot'), count = $('.count'), says = $$('.rep .say'), siga = $('.siga');
-  const [p] = clip.parts, REPS = 3, FROM = .05, TO = .8, lay = {};
+  const [p] = clip.parts, REPS = 3, FROM = .055, TO = .94, lay = {};
   let at = 0, shown = '', eyes = null, stove = null, lastY = scrollY, fast = 0;
   // Half a round more at the end: it stops where he is most awake.
   const local = v => { const r = part(v, FROM, TO) * (REPS + .5), n = Math.min(Math.floor(r), REPS), u = r - n; return { n: u > .93 && n < REPS ? n + 1 : n, t: u * p.long }; };
@@ -66,37 +66,27 @@ load('stir').then(clip => {
     const box = boxOf(slot, canvas); let e = eyes;
     // The pot stands lower than anything of the figure, and it stands still: so the figure has the upper part of the room, and nobody walks round it.
     if (fresh || !eyes) { eyes = e = eye(clip, { ...box, h: box.h * .84 }, { around: -30, above: 22 }); stove = goesRound(ghost, p, e); }
-    // Through the mouse, and into the dark he is made of.
-    const z = ease(part(at, .82, .985)), wide = Math.hypot(w, h);
-    const draw = () => {
-      potBehind(g, stove);
-      const { J } = figure(g, p, t, e, onYellow(stage), stage, { held: spoon(stove) });
-      potBefore(g, stove);
-      // He sleeps in the crook of the elbow, and the first rep fetches him up to the shoulder, which is what it is for.
-      climb(g, J, 'R', moves ? ease(part(at, FROM + .015, FROM + .115)) : 1, awake(p, t), lay, { big: 1.1 });
-    };
-    if (z > 0) {
-      const m = figure(g, p, t, e, onYellow(stage), stage, { over: false }), him = miceIn(ghost, m.J, p, 1, lay, { big: 1.1 });
-      // A place in his belly, well away from his eye.
-      const x = him.a * 14 + him.c * 34 + him.e, y = him.b * 14 + him.d * 34 + him.f, unit = Math.hypot(him.a, him.b), k = Math.exp(Math.log(wide * .75 / (40 * unit)) * z);
-      g.save(); g.translate(mix(x, w / 2, ease(z * 2)), mix(y, h / 2, ease(z * 2))); g.scale(k, k); g.translate(-x, -y); draw(); g.restore();
-      if (z > .97) { g.globalAlpha = part(z, .97, 1); g.fillStyle = INK; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
-    } else draw();
-    count.textContent = n; count.style.opacity = 1 - part(at, .8, .84);
-    $('.top').style.opacity = 1 - part(at, .84, .9);
+    potBehind(g, stove);
+    const { J } = figure(g, p, t, e, onYellow(stage), stage, { held: spoon(stove) });
+    potBefore(g, stove);
+    // He sleeps in the crook of the elbow, and the first rep fetches him up to the shoulder, which is what it is for.
+    climb(g, J, 'R', moves ? ease(part(at, FROM + .015, FROM + .115)) : 1, awake(p, t), lay, { big: 1.1 });
+    count.textContent = n;
     says.forEach((s, i) => {
-      // Each has its rep. The first is there from the start, and the last goes as the mouse grows.
-      const a = FROM + (TO - FROM) / (REPS + .5) * i, b = FROM + (TO - FROM) / (REPS + .5) * (i + 1), v = moves ? (i ? part(at, a, a + .03) : 1) * (1 - (i === 3 ? part(at, TO + .03, TO + .08) : part(at, b - .03, b))) : 1;
+      // Each has its rep. The first is there from the start, and the last stays.
+      const a = FROM + (TO - FROM) / (REPS + .5) * i, b = FROM + (TO - FROM) / (REPS + .5) * (i + 1), v = moves ? (i ? part(at, a, a + .03) : 1) * (i === 3 ? 1 : 1 - part(at, b - .03, b)) : 1;
       s.style.opacity = v; s.style.translate = `0 ${(i && at < a + .03 ? 1 - v : v - 1) * 26}px`; s.classList.toggle('on', v > .01);
     });
   });
   // A page thrown past is a rep done too fast, and he says so.
   function speed(step, to) {
     const y = scrollY, v = Math.abs(y - lastY) / innerHeight / Math.max(step, .008); lastY = y;
-    fast = moves && to > .06 && to < .78 ? clamp(fast + (v > 3.2 ? step * 5 : -step * .8), 0, 1.4) : 0;
+    fast = moves && to > .06 && to < .92 ? clamp(fast + (v > 3.2 ? step * 5 : -step * .8), 0, 1.4) : 0;
     siga.classList.toggle('on', fast > .75);
   }
 }).catch(() => {});
+// Somebody on paper, with the limb that works in yellow.
+const WELL = '#FBEECB', onPage = { body: '#DCC79C', far: '#CDB585', root: '#E9A800', middle: YELLOW, tip: '#FFDD6B', joint: null };
 const ghost = document.createElement('canvas').getContext('2d');
 
 // The app, following somebody -----------------------------------------------------------------------------------------------------------------
@@ -128,6 +118,7 @@ Promise.all([load('arm-2'), load('taught-5')]).then(([clip, both]) => {
   change.addEventListener('focusin', () => { if (moves && !free) scrollTo(0, el.offsetTop + .85 * (el.offsetHeight - innerHeight)); });
   const marks = $$('i', line), OUT = 7, UP = 12;
   let at = 0, clip, first, wide, slow = false, n = 0, clock = 0, shown = '', free = false, turn = 0, held = null;
+  const lay = {};
   Promise.all([load('taught-0'), load('taught-4')]).then(([a, b]) => { clip = first = a; wide = b; redraw(s); }).catch(() => {});
   const s = scene(canvas, (g, w, h, now, step, fresh) => {
     if (!clip) return;
@@ -152,7 +143,8 @@ Promise.all([load('arm-2'), load('taught-5')]).then(([clip, both]) => {
     shown = key;
     g.clearRect(0, 0, w, h);
     const box = boxOf(slot, canvas), e = eye.kept?.[0] === `${w}|${h}` ? eye.kept[1] : (eye.kept = [`${w}|${h}`, eye(wide, box, { around: 0, whole: false })])[1], a = turn * Math.PI / 180;
-    figure(g, p, t, { ...e, ca: Math.cos(a), sa: Math.sin(a) }, onStage, stageOf(el));
+    const turned = { ...e, ca: Math.cos(a), sa: Math.sin(a) }, stage = stageOf(el), { J } = figure(g, p, t, turned, onYellow(stage), stage);
+    if (p.bed) miceIn(g, J, p, awake(p, t), lay);
   });
   chips.forEach(b => b.addEventListener('click', async () => {
     const on = b.getAttribute('aria-pressed') !== 'true', c = b.dataset.change; b.setAttribute('aria-pressed', on);
@@ -176,9 +168,9 @@ load('knee').then(clip => {
     g.clearRect(0, 0, w, h);
     for (let i = 0; i < n; i++) {
       const t = mix(.4, p.steps.at(-1)[1], i / (n - 1)), x = i * (wide + gap);
-      g.save(); g.beginPath(); g.roundRect(x, 0, wide, h, 14); g.clip(); g.fillStyle = '#2A211B'; g.fillRect(x, 0, wide, h);
+      g.save(); g.beginPath(); g.roundRect(x, 0, wide, h, 14); g.clip(); g.fillStyle = WELL; g.fillRect(x, 0, wide, h);
       const e = eye(clip, { x: x + wide * .1, y: h * .09, w: wide * .8, h: h * .82 }, { around: -52, whole: true });
-      lines(g, figure(g, p, t, e, onStage, '#2A211B'), e, ''); g.restore();
+      lines(g, figure(g, p, t, e, onPage, WELL), e, '', { ink: INK }); g.restore();
     }
   });
 }).catch(() => {});
@@ -212,8 +204,8 @@ for (const li of $$('.troupe li')) {
     g.clearRect(0, 0, w, h);
     if (sees !== 'lines' && sees !== 'video') return;
     const [p, t] = moment(clip, moves ? now : clip.parts[0].steps[0][1]), lit = p.lights.findLast(l => l[0] <= t)?.[1] ?? '';
-    const seen = figure(g, p, t, e, { body: '#8B7763', far: '#6B5A4A', root: '#8B7763', middle: '#8B7763', tip: '#8B7763', joint: null }, stageOf(box), { over: sees === 'video' });
-    lines(g, seen, e, lit);
+    const seen = figure(g, p, t, e, { ...onPage, root: onPage.body, middle: onPage.body, tip: onPage.body }, stageOf(box), { over: sees === 'video' });
+    lines(g, seen, e, lit, { ink: INK });
   });
   for (const r of $$('input', $('.sees'))) r.addEventListener('change', () => { sees = box.dataset.sees = r.value; redraw(s); });
 }

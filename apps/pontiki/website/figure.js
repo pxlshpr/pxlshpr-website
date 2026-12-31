@@ -197,15 +197,15 @@ function spare(i, like) {
 
 // The lines over them, as the camera's screen has them -----------------------------------------------------------------------------------------
 const LINES = [['shoulderL', 'shoulderR'], ['neck', 'root', 'trunk'], ['hipL', 'hipR'], ...['L', 'R'].flatMap(s => [['shoulder' + s, 'elbow' + s, 'upperArm' + s], ['elbow' + s, 'wrist' + s, 'forearm' + s], ['hip' + s, 'knee' + s, 'thigh' + s], ['knee' + s, 'ankle' + s, 'shin' + s]])];
-export function lines(g, { J, H }, e, lit = '', { fades = false } = {}) {
+export function lines(g, { J, H }, e, lit = '', { fades = false, ink = null } = {}) {
   const on = new Set(lit.split(' ').filter(l => l.endsWith('+')).map(l => l.slice(0, -1))), wide = clamp(e.s * .017, 2, 9), thin = clamp(e.s * .008, 1.2, 4), low = /hip|knee|ankle/;
   g.lineCap = g.lineJoin = 'round';
   const line = (pts, w, c) => { g.beginPath(); pts.forEach(p => g.lineTo(p.x, p.y)); g.lineWidth = w; g.strokeStyle = c; g.stroke(); };
   const some = LINES.filter(([a, b]) => !fades || !(low.test(a) || low.test(b)));
-  for (const s of ['L', 'R']) for (const c of [[0, 5, 9, 13, 17, 0], [0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]]) line(c.map(i => H[s][i]), thin, 'rgba(255,245,220,.8)');
-  for (const [a, b] of some.filter(l => !on.has(l[2]))) line([J[a], J[b]], wide, 'rgba(255,245,220,.85)');
+  for (const s of ['L', 'R']) for (const c of [[0, 5, 9, 13, 17, 0], [0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]]) line(c.map(i => H[s][i]), thin, ink ?? 'rgba(255,245,220,.8)');
+  for (const [a, b] of some.filter(l => !on.has(l[2]))) line([J[a], J[b]], wide, ink ?? 'rgba(255,245,220,.85)');
   for (const [a, b] of some.filter(l => on.has(l[2]))) { line([J[a], J[b]], wide * 2.6, 'rgba(61,230,143,.28)'); line([J[a], J[b]], wide, GREEN); }
-  g.fillStyle = CREAM; for (const j of new Set(some.flatMap(l => l.slice(0, 2)))) g.fill(disc(J[j].x, J[j].y, wide * .62));
+  g.fillStyle = ink ?? CREAM; for (const j of new Set(some.flatMap(l => l.slice(0, 2)))) g.fill(disc(J[j].x, J[j].y, wide * .62));
 }
 
 // The mouse -----------------------------------------------------------------------------------------------------------------------------------
