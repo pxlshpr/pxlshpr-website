@@ -1,4 +1,4 @@
-import { load, moment, awake, eye, figure, lines, mouseIn, ring, onStage, onYellow, mix, clamp, ease, part, INK, CREAM, YELLOW } from './figure.js';
+import { load, moment, awake, eye, figure, lines, miceIn, ring, pot, goesRound, onStage, onYellow, mix, clamp, ease, part, INK, CREAM, YELLOW } from './figure.js';
 
 // Scrolling is the movement. Each canvas is drawn only while it can be seen, and only when what is in it has changed.
 const moves = document.documentElement.classList.contains('moves'), $ = (s, o = document) => o.querySelector(s), $$ = (s, o = document) => [...o.querySelectorAll(s)];
@@ -50,32 +50,31 @@ const through = el => { const r = el.getBoundingClientRect(); return clamp(-r.to
 const follow = (was, to, step) => Math.abs(to - was) < .0002 ? to : mix(was, to, 1 - Math.exp(-step * 16));
 
 // The rep -------------------------------------------------------------------------------------------------------------------------------------
-load('squat').then(clip => {
+load('stir').then(clip => {
   const el = $('#rep'), canvas = $('.rep canvas'), slot = $('.rep .slot'), count = $('.count'), says = $$('.rep .say'), siga = $('.siga');
-  const [p] = clip.parts, down = p.steps.find(s => s[0] === 0)[1], REPS = 3, FROM = .05, TO = .8, lay = {};
-  const asleep = ['neck.right', 'shoulder.right', 'forearm.right', 'calf.right', 'calf.left'];
-  let at = 0, shown = '', eyes = null, lastY = scrollY, fast = 0;
-  // Half a rep more at the end: it stops at the bottom of it, where he is awake.
-  const local = v => { const r = part(v, FROM, TO) * (REPS + .5), n = Math.min(Math.floor(r), REPS), u = r - n; return { n: u > .93 && n < REPS ? n + 1 : n, t: u < .5 ? mix(.4, down, u * 2) : mix(down + .25, p.long - .75, u * 2 - 1) }; };
+  const [p] = clip.parts, REPS = 3, FROM = .05, TO = .8, lay = {};
+  let at = 0, shown = '', eyes = null, stove = null, lastY = scrollY, fast = 0;
+  // Half a round more at the end: it stops where he is most awake.
+  const local = v => { const r = part(v, FROM, TO) * (REPS + .5), n = Math.min(Math.floor(r), REPS), u = r - n; return { n: u > .93 && n < REPS ? n + 1 : n, t: u * p.long }; };
   scene(canvas, (g, w, h, now, step, fresh) => {
     const to = moves ? through(el) : 0; at = fresh ? to : follow(at, to, step);
-    const { n, t } = moves ? local(at) : { n: 1, t: down }, stage = stageOf(el), key = `${at}|${fresh ? now : ''}|${stage}`;
+    const { n, t } = moves ? local(at) : { n: 1, t: p.long * .45 }, stage = stageOf(el), key = `${at}|${fresh ? now : ''}|${stage}`;
     speed(step, to);
     if (key === shown) return;
     shown = key;
     g.clearRect(0, 0, w, h);
-    const box = boxOf(slot, canvas), turn = mix(-50, -74, ease(part(at, .02, .75)));
-    if (fresh || !eyes) eyes = eye(clip, box, { around: -62, whole: true });
-    const e = { ...eyes, ca: Math.cos(turn * Math.PI / 180), sa: Math.sin(turn * Math.PI / 180) };
+    const box = boxOf(slot, canvas); let e = eyes;
+    // The pot stands lower than anything of the figure, and it stands still: so the figure has the upper part of the room, and nobody walks round it.
+    if (fresh || !eyes) { eyes = e = eye(clip, { ...box, h: box.h * .84 }, { around: -30, above: 22 }); stove = goesRound(ghost, p, e); }
     // Through the mouse, and into the dark he is made of.
     const z = ease(part(at, .82, .985)), wide = Math.hypot(w, h);
     const draw = () => {
-      const { J } = figure(g, p, t, e, onYellow(stage), stage);
-      for (const b of asleep) mouseIn(g, J, b, 0, lay, { big: 1.1 });
-      return mouseIn(g, J, p.bed, awake(p, t), lay, { big: 1.1 });
+      const { J, H } = figure(g, p, t, e, onYellow(stage), stage);
+      pot(g, stove, H.R[9]);
+      return miceIn(g, J, p, awake(p, t), lay, { big: 1.1 });
     };
     if (z > 0) {
-      const m = figure(g, p, t, e, onYellow(stage), stage, { over: false }), him = mouseIn(ghost, m.J, p.bed, 1, lay, { big: 1.1 });
+      const m = figure(g, p, t, e, onYellow(stage), stage, { over: false }), him = miceIn(ghost, m.J, p, 1, lay, { big: 1.1 });
       // A place in his belly, well away from his eye.
       const x = him.a * 14 + him.c * 34 + him.e, y = him.b * 14 + him.d * 34 + him.f, unit = Math.hypot(him.a, him.b), k = Math.exp(Math.log(wide * .75 / (40 * unit)) * z);
       g.save(); g.translate(mix(x, w / 2, ease(z * 2)), mix(y, h / 2, ease(z * 2))); g.scale(k, k); g.translate(-x, -y); draw(); g.restore();
@@ -196,7 +195,7 @@ for (const li of $$('.troupe li')) {
     const [p, t] = moment(clip, moves ? now + offset : (clip.parts[0].steps[0]?.[1] ?? 0)), stage = stageOf(floor);
     g.clearRect(0, 0, w, h);
     const { J } = figure(g, p, t, e, onYellow(stage), stage);
-    if (p.bed) mouseIn(g, J, p.bed, awake(p, t), lay);
+    if (p.bed) miceIn(g, J, p, awake(p, t), lay);
   }, { every: 30 });
 }
 

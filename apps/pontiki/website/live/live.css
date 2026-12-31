@@ -1,17 +1,17 @@
 /* The app's live screen in a browser (App/Live/DoingPage.swift, App/Design/CountPanel.swift, Theme.swift). Yellow is the one thing to press and the panel, ink is
    the stage, green, yellow and red on somebody only ever say how it goes, and pink is only ever the mouse, never over the picture. */
-@font-face{font-family:Bagel;src:url(../fonts/BagelFatOne-latin.woff2) format("woff2");font-display:swap;ascent-override:96%;descent-override:23%;line-gap-override:0%}
+@font-face{font-family:Title;src:url(../fonts/Parkinsans-latin.woff2) format("woff2");font-weight:300 800;font-display:swap}
 @font-face{font-family:Bricolage;src:url(../fonts/BricolageGrotesque-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}
 :root{--yellow:#FFCE32;--ink:#1A1310;--cream:#FFF5DC;--stage:#1A1310;
   --page:#FFF8E6;--card:#fff;--well:#FBEECB;--on:#1A1310;--on2:#65564A;--mark:#1A1310;
-  --fat:Bagel,"Arial Rounded MT Bold",system-ui,sans-serif;--firm:Bricolage,system-ui,sans-serif;--read:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+  --title:Title,"Arial Rounded MT Bold",system-ui,sans-serif;--firm:Bricolage,system-ui,sans-serif;--read:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
   --l:max(20px,env(safe-area-inset-left));--r:max(20px,env(safe-area-inset-right));--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom)}
 @media(prefers-color-scheme:dark){:root{--page:#14100D;--card:#221B16;--well:#33291F;--on:#FFF5DC;--on2:#CDBDA6;--mark:#FFCE32}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;color-scheme:light dark;height:100%}
 body{margin:0;min-height:100%;background:var(--page);color:var(--on);font:400 17px/1.45 var(--read);-webkit-tap-highlight-color:transparent;overflow-x:clip}
 h1,h2,p,ul{margin:0;padding:0;list-style:none}
-h1,h2{font-family:var(--fat);font-weight:400;line-height:1.04;text-wrap:balance}
+h1,h2{font-family:var(--title);font-weight:650;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
 p{text-wrap:pretty}
 canvas{display:block}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
@@ -117,7 +117,7 @@ body[data-page=live] .live{display:block;position:absolute;inset:0;user-select:n
 /* The name goes round the buttons: beside them first, and under them with all the width there is. */
 .name h1{font-size:clamp(20px,5.8vw,24px);text-wrap:wrap}
 .place,.way{font:800 17px/1.25 var(--firm);margin-top:3px}
-.way{display:flex;align-items:center;gap:7px;font:400 22px/1.1 var(--fat);margin-top:8px}
+.way{display:flex;align-items:center;gap:7px;font:650 21px/1.1 var(--title);letter-spacing:-.03em;margin-top:8px}
 .way small{font:800 15px/1.2 var(--firm);display:block}
 .name .says{font:800 13px/1.3 var(--firm);opacity:.85;margin-top:3px}
 .name p:empty{display:none}
@@ -135,7 +135,7 @@ body[data-page=live] .live{display:block;position:absolute;inset:0;user-select:n
 .live.beside .low{right:46px;bottom:max(20px,var(--b))}
 .tells{font:800 17px/1.35 var(--firm);text-align:center;background:rgb(26 19 16/.82);padding:12px 18px;border-radius:16px;max-width:30em}
 .tells:empty{display:none}
-.on-picture{font:400 24px/1 var(--fat);min-height:64px;padding:0 30px;border-radius:99px;background:rgb(26 19 16/.5);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 1px rgb(255 245 220/.2);transition:scale .18s}
+.on-picture{font:650 23px/1 var(--title);letter-spacing:-.03em;min-height:64px;padding:0 30px;border-radius:99px;background:rgb(26 19 16/.5);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 1px rgb(255 245 220/.2);transition:scale .18s}
 .on-picture:active{scale:.96}
 
 /* Over the picture, in its place */
@@ -157,11 +157,11 @@ body[data-page=live] .live{display:block;position:absolute;inset:0;user-select:n
 /* The panel: read from across the room */
 .panel{position:absolute;inset:auto 0 0;height:var(--foot);background:var(--yellow);color:var(--ink);border-radius:26px 26px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 196px;align-items:center;gap:8px;padding:10px 6px max(10px,var(--b)) var(--l);container-type:size}
 .panel .figure{display:none}
-.words{font:400 var(--loud,33px)/1.06 var(--fat);text-wrap:balance}
+.words{font:650 var(--loud,33px)/1.08 var(--title);letter-spacing:-.03em;text-wrap:balance}
 .note{font:800 17px/1.25 var(--firm);margin-top:6px;min-height:1.25em}
 .ring{position:relative;display:grid;place-items:center;align-self:stretch;min-height:0}
 .ring canvas{position:absolute;inset:0;width:100%;height:100%}
-.ring b{position:relative;font:400 var(--big,78px)/1 var(--fat)}
+.ring b{position:relative;font:650 var(--big,78px)/1 var(--title)}
 .live.beside .panel{inset:0 0 0 auto;width:var(--panel);height:auto;border-radius:26px 0 0 26px;grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:14px;padding:max(24px,var(--t)) max(24px,env(safe-area-inset-right)) max(20px,var(--b)) 28px}
 .live.beside .note{font-size:clamp(17px,2.6cqw,26px)}
 .live.beside.roomy .panel{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,30%)}

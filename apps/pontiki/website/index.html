@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pontiki: guided exercises. Say it. Do it. It counts.</title>
+<title>Pontiki: guided exercises. For the exercises you keep meaning to do.</title>
 <meta name="description" content="Pontiki watches you exercise through your iPhone’s camera, counts every rep and times every hold. Then make your own: say how it goes, or show it once.">
 <meta property="og:title" content="Pontiki: Guided Exercises">
-<meta property="og:description" content="Say it. Do it. It counts.">
+<meta property="og:description" content="For the exercises you keep meaning to do.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#FFCE32">
 <link rel="icon" href="/pontiki/icon.svg" type="image/svg+xml">
-<link rel="preload" href="/pontiki/fonts/BagelFatOne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/pontiki/fonts/Parkinsans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/pontiki/site.css">
 <link rel="modulepreload" href="/pontiki/figure.js">
-<link rel="preload" href="/pontiki/figures/squat.json" as="fetch" crossorigin>
+<link rel="preload" href="/pontiki/figures/stir.json" as="fetch" crossorigin>
 <script>
   // What moves with the page is laid out for that from the first moment, or not at all.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) document.documentElement.classList.add('moves');
@@ -27,7 +27,7 @@
 <section class="rep" id="rep" aria-labelledby="title">
   <div class="stage">
     <header class="top">
-      <img class="word" src="/pontiki/wordmark.svg" alt="Pontiki" width="122" height="38">
+      <img class="word" src="/pontiki/wordmark.svg" alt="Pontiki" width="120" height="38">
       <p class="soon">Coming to the App Store</p>
     </header>
     <p class="count" aria-hidden="true">0</p>
@@ -35,9 +35,9 @@
     <canvas aria-hidden="true"></canvas>
     <div class="says">
       <div class="say on">
-        <h1 id="title">There’s a mouse asleep in every muscle.</h1>
-        <p class="lead">Do a rep and wake one.</p>
-        <p class="how">Scroll down. That’s a rep.</p>
+        <h1 id="title">Did you do your exercises?</h1>
+        <p class="lead">For the ones you keep meaning to do.</p>
+        <p class="how">Scroll down to stir. Once round is a rep.</p>
       </div>
       <div class="say">
         <h2>It watches you.</h2>

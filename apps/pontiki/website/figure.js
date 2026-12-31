@@ -206,21 +206,64 @@ function coat(b) {
   p.bezierCurveTo(x + (x - ox) * .9, y + (y - oy) * .9, k * .62, h * 1.02, 2, h);
   p.bezierCurveTo(-l * .7, h * .99, -l, h * .55, -l, h * .1); p.bezierCurveTo(-l, -h * .45, -l * .72, -h * .84, -8, -h); p.closePath(); return p;
 }
-export function mouse(g, bunch, wake, { ink = INK, eye = CREAM, skin = PINK, edge = null, whiskers = !edge, lying = 0 } = {}) {
-  const b = clamp(bunch, 0, 1.08), w = clamp(wake), [h, k, l] = size(b), dot = (x, y, r, c) => { g.fillStyle = c; g.fill(disc(x, y, r)); };
-  const ex = mix(k * .74, k * .7, b) + mix(2, 12, w), ey = -h * mix(.46, .6, b) - mix(0, 10, w), er = mix(19, 33, w);
-  if (edge) { dot(ex, ey, er + 9, edge); g.lineWidth = 18; g.lineJoin = 'round'; g.strokeStyle = edge; g.stroke(coat(b)); }
-  dot(ex, ey, er, ink); dot(ex + 1, ey, er * .56, skin);
-  const a = g.globalAlpha; g.globalAlpha = a * min(1, w * 2); g.fillStyle = skin;
-  for (const [x, y, r, n] of [[-l - 3, -h * .06, -.5, 13], [-l + 3, h * .3, -.2, 13], [-mix(18, 26, b), h * .93, .5, 17]]) { g.beginPath(); g.ellipse(x, y, n, 7.5, r, 0, TAU); g.fill(); }
-  g.globalAlpha = a; g.fillStyle = ink; g.fill(coat(b)); dot(-8, -h + 3, 8.5, skin);
-  const turned = (deg, x, y, draw) => { g.save(); g.translate(x, y); g.rotate(deg * Math.PI / 180); g.translate(-x, -y); draw(); g.restore(); };
-  if (whiskers) turned(76 * lying, -20, -h + 8, () => { g.beginPath(); for (const [x, y] of [[-46, -8], [-50, 6], [-44, 20]]) { g.moveTo(-20, -h + 8 + y * .3); g.lineTo(x, -h + 4 + y); } g.lineCap = 'round'; g.lineWidth = 3; g.strokeStyle = ink; g.stroke(); });
-  const x = mix(9, 20, b), y = -h * mix(.7, .62, b);
-  turned(90 * lying, x, y, () => {
-    if (w < .25) { g.beginPath(); g.arc(x, y - 3, 8.5, .15 * Math.PI, .85 * Math.PI); g.lineWidth = 4; g.lineCap = 'round'; g.strokeStyle = eye; g.stroke(); }
-    else { g.fillStyle = eye; g.beginPath(); g.ellipse(x, y, 12, 12 * min(1, w * 1.15), 0, 0, TAU); g.fill(); dot(x - 2.5, y - 2.5, 6 * min(1, w * 1.2), INK); }
-  });
+/** How far he has got from asleep to awake. */
+export const upOf = wake => { const t = clamp(wake / .55); return t * t * (3 - 2 * t); };
+// Asleep: a ball, his chin on his paws and his tail round him (App/Design/Mouse.swift, `Ball`). Measured in the film's picture he was drawn in, and taken into his own.
+const SMALL = .26, RAYS = 120, inBall = (x, y) => [SMALL * (1150 - y) + 32, SMALL * (x - 530) + 4];
+const cubic = (a, b, c, d, t) => { const u = 1 - t; return [0, 1].map(k => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]); };
+const curves = (from, all, n = 14) => { const out = [from]; let at = from; for (const [a, b, c] of all) { for (let i = 1; i <= n; i++) out.push(cubic(at, a, b, c, i / n)); at = c; } return out; };
+const ballCurves = (x, y, all) => curves(inBall(x, y), all.map(c => [inBall(c[0], c[1]), inBall(c[2], c[3]), inBall(c[4], c[5])]));
+/** How far an outline goes on every side of a point inside it, so that one shape can become another. */
+const reach = (line, [cx, cy]) => Array.from({ length: RAYS }, (_, i) => {
+  const a = i / RAYS * TAU, dx = cos(a), dy = sin(a); let far = 0;
+  line.forEach(([px, py], k) => { const [qx, qy] = line[(k + 1) % line.length], ux = px - cx, uy = py - cy, ex = qx - px, ey = qy - py, cross = dx * ey - dy * ex; if (Math.abs(cross) < 1e-9) return; const r = (ux * ey - uy * ex) / cross, t = (ux * dy - uy * dx) / cross; if (r > far && t >= 0 && t <= 1) far = r; });
+  return far;
+});
+const BALL = (() => {
+  const back = ballCurves(262, 1430, [[230, 1300, 300, 1000, 420, 925], [470, 850, 530, 822, 592, 822], [796, 822, 912, 1000, 918, 1220], [920, 1262, 922, 1306, 918, 1348], [908, 1436, 872, 1489, 790, 1489], [637, 1489, 485, 1489, 332, 1489], [290, 1489, 262, 1470, 262, 1430]]);
+  const face = ballCurves(154, 1338, [[138, 1240, 138, 1145, 198, 1070], [246, 1018, 350, 966, 450, 961], [494, 966, 520, 1060, 520, 1200], [520, 1330, 440, 1440, 262, 1430], [250, 1398, 206, 1390, 172, 1380], [156, 1374, 154, 1354, 152, 1338]]);
+  const C = inBall(560, 1190), H = inBall(330, 1200), r = reach(face, C);
+  return { whole: [C, reach(back, C).map((v, i) => max(v, r[i]))], head: [H, reach(face, H)], tail: ballCurves(886, 1410, [[966, 1410, 976, 1440, 934, 1460], [860, 1494, 620, 1504, 430, 1504], [300, 1504, 200, 1500, 142, 1492]]) };
+})();
+function coatLine(b) {
+  const [h, k, l] = size(b), x = k * .97, y = -h * .02, ox = mix(k * .92, k * .8, b), oy = -h * .62;
+  return curves([-8, -h], [[[mix(14, 26, b), -h - 6], [ox, oy], [x, y]], [[x + (x - ox) * .9, y + (y - oy) * .9], [k * .62, h * 1.02], [2, h]], [[-l * .7, h * .99], [-l, h * .55], [-l, h * .1]], [[-l, -h * .45], [-l * .72, -h * .84], [-8, -h]]]);
+}
+/** Between the ball and the coat he has awake. */
+function blended(b, v) {
+  const M = [32, 4], coat = reach(coatLine(b), M), blob = ([m, r]) => { const cx = mix(m[0], M[0], v), cy = mix(m[1], M[1], v); return r.map((q, i) => { const a = i / RAYS * TAU, far = mix(q, coat[i], v); return [cx + cos(a) * far, cy + sin(a) * far]; }); };
+  const path = line => { const p = new Path2D(); line.forEach(q => p.lineTo(...q)); p.closePath(); return p; }, whole = blob(BALL.whole);
+  return { back: path(whole), head: path(blob(BALL.head)), line: whole };
+}
+const shapeOf = bunch => clamp(bunch, .6, 1.08);
+/** How far under his middle the ground is, turned by this much (radians). */
+export const groundOf = (bunch, wake, a) => { const v = upOf(wake); return max(...blended(shapeOf(bunch), v).line.map(([x, y]) => x * sin(a) + y * cos(a))) + mix(9, 7, v); };
+/** Turned by this he lies level, his back up: more so the sounder he sleeps. Where he would have to go right over he stays as he is. */
+const levelOf = (way, left, wake) => { let off = (left ? -Math.PI / 2 : Math.PI / 2) - way; off -= Math.round(off / TAU) * TAU; return off * .85 * (1 - upOf(wake)) * clamp((Math.PI - Math.abs(off)) / .6); };
+/** Him at any moment between asleep and awake. `tail` is where his tail holds on: awake it hangs there, asleep it is round him. */
+export function mouse(g, bunch, wake, { ink = INK, eye = CREAM, skin = PINK, edge = null, whiskers = !edge, tail = null } = {}) {
+  const w = clamp(wake), v = upOf(w), b = shapeOf(bunch), [h, k, l] = size(b), dot = ([x, y], r, c) => { g.fillStyle = c; g.fill(disc(x, y, max(r, 0))); };
+  const between = (a, c, t = v) => [mix(a[0], c[0], t), mix(a[1], c[1], t)], early = min(1, v * 1.8), alpha = g.globalAlpha, faint = (o, draw) => { g.globalAlpha = alpha * o; draw(); g.globalAlpha = alpha; };
+  const ear = between(inBall(423, 927), [mix(k * .74, k * .7, b) + mix(2, 12, w), -h * mix(.46, .6, b) - mix(0, 10, w)], early), er = mix(157 * SMALL, mix(19, 33, w), v), inner = between(inBall(420, 938), [ear[0] + 1, ear[1]], early);
+  const body = v < 1 ? blended(b, v) : null, all = body?.back ?? coat(b), down = tail ? max(tail[1] - h + 6, 0) : 0, n = BALL.tail.length;
+  const lies = down > 12 ? BALL.tail.map((q, i) => between(q, cubic([2, h - 6], [32, h - 6 + down * .45], [tail[0] + 34, tail[1] - down * .4], tail, i / (n - 1)))) : BALL.tail, shows = down > 12 ? 1 : max(0, 1 - 2 * v);
+  const pull = from => { g.beginPath(); lies.slice(from).forEach(p => g.lineTo(...p)); g.lineWidth = mix(42 * SMALL, 13, v); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = skin; g.stroke(); };
+  if (edge) { dot(ear, er + 9, edge); g.lineWidth = 18; g.lineJoin = 'round'; g.strokeStyle = edge; g.stroke(all); if (body) g.stroke(body.head); }
+  if (shows) faint(shows, () => pull(0));
+  if (body) { g.fillStyle = ink; g.fill(body.back); }
+  dot(ear, er, ink); dot(inner, mix(98 * SMALL, er * .56, v), skin);
+  const paws = [[238, 34, -l - 3, -h * .06, -.5], [326, 36, -l + 3, h * .3, -.2]].map(([x, long, tx, ty, turn]) => [...between(inBall(x, 1478), [tx, ty]), mix(long * SMALL, 13, v), mix(18 * SMALL, 7.5, v), mix(-1.78, turn, v)]);
+  const paw = p => { g.fillStyle = skin; g.beginPath(); g.ellipse(...p, 0, TAU); g.fill(); }, foot = clamp((v - .3) / .5);
+  paws.forEach(paw); if (foot) paw([-mix(18, 26, b), h * .93, 17 * foot, 7.5 * foot, .5]);
+  g.fillStyle = ink; g.fill(body?.head ?? all);
+  // Asleep his chin is on them, and his tail lies in front of him.
+  if (v < .1) faint(1 - v / .1, () => pull(14));
+  if (v < 1) faint(1 - v, () => paws.forEach(paw));
+  if (whiskers) { g.beginPath(); for (const [x, d, wx, wy] of [[56, -34, -46, -8], [46, 4, -50, 6], [62, 42, -44, 20]]) { g.moveTo(...between(inBall(140, 1352 + d * .25), [-20, -h + 8 + wy * .3])); g.lineTo(...between(inBall(x, 1340 + d), [wx, -h + 4 + wy])); } g.lineCap = 'round'; g.lineWidth = mix(9 * SMALL, 3, v); g.strokeStyle = ink; g.stroke(); }
+  dot(between(inBall(143, 1348), [-8, -h + 3]), mix(30 * SMALL, 8.5, v), skin);
+  const shut = inBall(283, 1226), e = between(shut, [mix(9, 20, b), -h * mix(.7, .62, b)]);
+  if (v < .3) { const [p, q, r] = [[228, 1202], [274, 1282], [338, 1202]].map(c => { const [x, y] = inBall(...c); return [x - shut[0] + e[0], y - shut[1] + e[1]]; }); g.beginPath(); g.moveTo(...p); g.quadraticCurveTo(...q, ...r); g.lineWidth = 18 * SMALL; g.lineCap = 'round'; g.strokeStyle = eye; g.stroke(); }
+  else { g.fillStyle = eye; g.beginPath(); g.ellipse(...e, 12, 12 * min(1, v * 1.15), 0, 0, TAU); g.fill(); dot([e[0] - 2.5, e[1] - 2.5], 6 * min(1, v * 1.2), INK); }
 }
 /** Where a mouse lies in this body: his nose to `a`, his middle so far down to `b`, and which way his back is. */
 function bed(J, where) {
@@ -242,16 +285,26 @@ function bed(J, where) {
   return { a, b, along, out, unit, way: most < 0 ? -1 : 1, sure: abs(most) > .18 };
 }
 /** Draws him in it. `lay` remembers which way he lay: a straight limb doesn't say, and mustn't flip him. */
-export function mouseIn(g, J, where, wake, lay, { big = 1.35, ...paint } = {}) {
-  const at = bed(J, where), long = hypot(at.b.x - at.a.x, at.b.y - at.a.y), unit = at.unit * big;
+/** All of them: him, then the small ones of the muscles that help (`helpers`), on top. Gives back where he lies. */
+export function miceIn(g, J, p, wake, lay, o = {}) {
+  const him = mouseIn(g, J, p.bed, wake, lay, o);
+  for (const h of p.helpers ?? []) mouseIn(g, J, h.bed, wake, lay, { ...o, size: h.size });
+  return him;
+}
+export function mouseIn(g, J, where, wake, lay, { big = 1.35, size: small = 1, ...paint } = {}) {
+  const at = bed(J, where), long = hypot(at.b.x - at.a.x, at.b.y - at.a.y), unit = at.unit * big * small * mix(.86, 1, upOf(wake));
+  // A small one has room beside the big one further from the joint they share.
+  if (small < 1) at.along += { shoulder: -.08, upperArm: .1 }[where.split('.')[0]] ?? 0;
   if (at.sure || !(where in lay)) lay[where] = at.way;
-  if (unit * 252 < 6 || long < unit / big * 150) return null;
+  if (unit * 252 < 6 * small || long < unit / big * 150) return null;
   g.save();
-  g.translate(mix(at.a.x, at.b.x, at.along), mix(at.a.y, at.b.y, at.along)); g.rotate(atan2(at.b.y - at.a.y, at.b.x - at.a.x) - Math.PI / 2);
-  g.scale(unit * lay[where], unit); g.translate(at.out, 0);
-  const h = size(clamp(wake, 0, 1.08))[0], ty = long * (1 - at.along) / unit, down = max(ty - h + 6, 0);
-  if (down > 12 && !paint.edge) { g.beginPath(); g.moveTo(2, h - 6); g.bezierCurveTo(32, h - 6 + down * .45, -at.out + 34, ty - down * .4, -at.out, ty); g.lineWidth = 13; g.lineCap = 'round'; g.strokeStyle = paint.skin ?? PINK; g.stroke(); }
-  mouse(g, wake, wake, paint);
+  const run = atan2(at.b.y - at.a.y, at.b.x - at.a.x) - Math.PI / 2, front = lay[where], level = levelOf(run, front > 0, wake) * front, in_ = (at.out + 24) * Math.abs(sin(level));
+  g.translate(mix(at.a.x, at.b.x, at.along), mix(at.a.y, at.b.y, at.along)); g.rotate(run);
+  g.scale(unit * front, unit); g.translate(at.out - in_, 0);
+  // Asleep he lies level, whichever way the limb runs. His tail still holds on where it did.
+  g.translate(32, 4); g.rotate(level); g.translate(-32, -4);
+  const tx = -at.out + in_ - 32, ty = long * (1 - at.along) / unit - 4, c = cos(-level), s = sin(-level);
+  mouse(g, wake, wake, { ...paint, tail: paint.edge ? null : [tx * c - ty * s + 32, tx * s + ty * c + 4] });
   const m = g.getTransform(); g.restore(); return m;
 }
 /** A set filling up, or a hold: he runs round it with his tail behind him. */
@@ -263,4 +316,23 @@ export function ring(g, x, y, r, share, ink = INK) {
     g.beginPath(); for (const q of [...side(1), ...side(-1).reverse()]) g.lineTo(...q); g.closePath(); g.fillStyle = ink; g.fill(); g.fill(disc(x, y - r, r * .06));
   }
   g.save(); g.translate(x + r * cos(to), y + r * sin(to)); g.rotate(to + Math.PI); g.scale(-r / 185, r / 185); g.translate(-22, 8); mouse(g, .62, 1, { ink, whiskers: false }); g.restore();
+}
+
+// The pot ---------------------------------------------------------------------------------------------------------------------------------------
+/** Where the hand of `stir.json` goes round: the pot stands under the middle of it, and everything of it is measured in halves of how wide that is. */
+export function goesRound(g, p, e) {
+  const at = Array.from({ length: 24 }, (_, i) => figure(g, p, i / 24 * p.long, e, onYellow(YELLOW), YELLOW, { over: false }).H.R[9]), x = at.map(q => q.x), y = at.map(q => q.y);
+  return { x: (min(...x) + max(...x)) / 2, y: (min(...y) + max(...y)) / 2, u: (max(...x) - min(...x)) / 2 };
+}
+/** The pot, what is cooking in it, and the spoon in their hand (App/First/Stirring.swift has the same). Draw it over the figure. */
+export function pot(g, { x, y: middle, u }, hand) {
+  const y = middle + .67 * u, w = .88 * u, h = .24 * u, foot = y + 1.05 * u, side = w - .052 * u, dip = { x: x + (hand.x - x) * .58, y: y + (hand.y - middle) * .5 + .03 * u };
+  const oval = (cx, cy, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill(); };
+  oval(x, y, w, h, INK); oval(x, y + .02 * u, w - .105 * u, h - .058 * u, '#E9762B');
+  g.lineCap = 'round'; g.strokeStyle = '#B9793F'; g.lineWidth = .09 * u; g.beginPath(); g.moveTo(hand.x + (hand.x - dip.x) * .35, hand.y - .24 * u); g.lineTo(dip.x, dip.y); g.stroke();
+  oval(dip.x, dip.y + .026 * u, .136 * u, .047 * u, '#D9611B');
+  // Its front, over the spoon.
+  g.fillStyle = INK; g.beginPath(); g.moveTo(x - w, y); g.ellipse(x, y, w, h, 0, Math.PI, 0, true); g.lineTo(x + side, foot - .26 * u); g.quadraticCurveTo(x + side - .02 * u, foot - .02 * u, x + w - .37 * u, foot);
+  g.lineTo(x - w + .37 * u, foot); g.quadraticCurveTo(x - side + .02 * u, foot - .02 * u, x - side, foot - .26 * u); g.closePath(); g.fill();
+  for (const s of [-1, 1]) { g.beginPath(); g.roundRect(x + s * (w + .063 * u) - .136 * u, y + .25 * u, .272 * u, .136 * u, .068 * u); g.fill(); }
 }

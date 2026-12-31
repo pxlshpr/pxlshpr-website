@@ -72,14 +72,14 @@ const RANK = ['+', '~', '?', '-'], worse = (a, b) => !a ? b : !b ? a : RANK.inde
 const BEDS = { neck: ['neck', 'shoulder'], shoulder: ['shoulder', 'elbow'], upperArm: ['shoulder', 'elbow'], forearm: ['elbow', 'wrist'], back: ['neck', 'root'], thigh: ['hip', 'knee'], calf: ['knee', 'ankle'] };
 const under = bed => ({ upperArm: ['trunk'], shoulder: ['trunk'], neck: ['neck'] })[bed?.split('.')[0]] ?? [];
 const sticker = { ink: INK, eye: CREAM, skin: CREAM, edge: CREAM, big: 1 };
-function mouse(g, { J }, bed, wake, lay) {
+function mouse(g, { J }, bed, wake, lay, size = 1) {
   const [m, side] = bed.split('.'), s = side === 'left' ? 'L' : 'R', need = BEDS[m]?.map(n => J[n] ? n : n + s);
   if (!need || need.some(n => !(J[n]?.c > .3))) return;
   // What only helps to say which way he lies may be missing: it is where it says nothing then.
   const all = { ...J, neck: J.neck ?? J[need[0]], root: J.root ?? J.neck ?? J[need[0]] };
   for (const n of ['ear', 'shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle']) all[n + s] ??= n === 'ear' ? J['ear' + (s === 'L' ? 'R' : 'L')] ?? J.nose ?? all.neck : J[need[1]];
   all.nose ??= all.neck;
-  mouseIn(g, all, bed, wake, lay, sticker);
+  mouseIn(g, all, bed, wake, lay, { ...sticker, size });
 }
 
 // The number beside its joint ------------------------------------------------------------------------------------------------------------------
@@ -106,11 +106,11 @@ export class Over {
    */
   draw(g, { f, m, p, r, w, h, top = 116, dt }) {
     const seen = placed(f, r, p.isMirrored), tall = height(seen) || r.h * .8, lit = lights(m?.lit), bones = listed(p.bones), around = listed(p.around);
-    const bed = m?.mouse?.bed ?? null;
+    const bed = m?.mouse?.bed ?? null, helpers = m?.mouse?.helpers ?? [];
     if (bed !== this.bed) { this.bed = bed; this.wake = m?.mouse?.awake; }
     // What would run across his face is only drawn while it is being judged.
-    const across = bed ? under(bed) : [], hidden = across.filter(b => !lit.has(b)), own = new Set([...bones].filter(b => !hidden.includes(b)));
-    if (bed) { this.wake = near(this.wake, m.mouse.awake, dt, 14); mouse(g, seen, bed, this.wake, this.lay); }
+    const across = bed ? [bed, ...helpers.map(h => h.bed)].flatMap(under) : [], hidden = across.filter(b => !lit.has(b)), own = new Set([...bones].filter(b => !hidden.includes(b)));
+    if (bed) { this.wake = near(this.wake, m.mouse.awake, dt, 14); mouse(g, seen, bed, this.wake, this.lay); for (const s of helpers) mouse(g, seen, s.bed, this.wake, this.lay, s.size); }
     g.save(); g.globalAlpha = .3; lines(g, seen, tall, [...around, ...bones].filter(b => !own.has(b) && !across.includes(b) && b !== 'neck'), lit); g.restore();
     lines(g, seen, tall, own, lit);
     this.closeTo(g, seen, m?.near, dt);

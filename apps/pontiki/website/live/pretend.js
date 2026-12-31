@@ -122,7 +122,7 @@ export class Pretend {
     this.say('joints', f);
     if (!isResting && this.t > .2) {
       const v = s.of(Object.fromEntries(Object.entries(J).map(([k, q]) => [k, { x: q.x, y: q.y }]))), step = at < (p.steps.findLast(x => x[0] === 0)?.[1] ?? 1) || at < .41 ? 0 : 1, z = s.zones[step], lit = p.lights.findLast(l => l[0] <= t)?.[1] ?? '', is = v >= z[0] && v <= z[1];
-      this.say('marks', { at: time, lit: lit.split(' ').filter(Boolean).map(l => line(l.slice(0, -1)) + l.at(-1)).join(' '), mouse: { bed: p.bed, awake: awake(p, at) }, dial: { key: s.seat + this.id, seat: s.seat, text: Math.round(v / 5) * 5 + '°', value: clamp(v / s.most), from: z[0] / s.most, to: z[1] / s.most, isSure: true, ...(is ? { light: 'green' } : {}) } });
+      this.say('marks', { at: time, lit: lit.split(' ').filter(Boolean).map(l => line(l.slice(0, -1)) + l.at(-1)).join(' '), mouse: { bed: p.bed, helpers: p.helpers, awake: awake(p, at) }, dial: { key: s.seat + this.id, seat: s.seat, text: Math.round(v / 5) * 5 + '°', value: clamp(v / s.most), from: z[0] / s.most, to: z[1] / s.most, isSure: true, ...(is ? { light: 'green' } : {}) } });
     } else this.say('marks', { at: time, lit: '' });
     if (this.wish.pictures && this.wish.watches !== false && this.line && this.line.waiting('pictures') < 90_000) this.film.take(c, time).catch(e => { this.trouble = e.message; });
   }

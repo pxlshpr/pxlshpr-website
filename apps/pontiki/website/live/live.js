@@ -6,7 +6,7 @@ import { Pictures, opensH264 } from './pictures.js';
 import { Over, covering, roundArrow } from './over.js';
 import { Sound } from './sound.js';
 import { Camera, hasCamera } from './camera.js';
-import { open as opened, moment, awake, eye, figure, mouse, mouseIn, ring, onStage, onYellow, mix, clamp, ease, INK, CREAM, YELLOW } from '../figure.js';
+import { open as opened, moment, awake, eye, figure, mouse, miceIn, upOf, groundOf, ring, onStage, onYellow, mix, clamp, ease, INK, CREAM, YELLOW } from '../figure.js';
 
 const $ = (s, o = document) => o.querySelector(s), $$ = (s, o = document) => [...o.querySelectorAll(s)], body = document.body;
 const still = matchMedia('(prefers-reduced-motion: reduce)'), asks = new URLSearchParams(location.search);
@@ -258,7 +258,7 @@ function acts(canvas, which, { yellow = false, every = 0, offset = 0, holds = fa
     const key = clip.id + w + '|' + h, up = clip.parts[0].fades; if (key !== was) { was = key; lay = {}; e = eye(clip, { x: w * .1, y: h * (up ? .13 : .07), w: w * .8, h: h * (up ? .87 : .86) }, { around: clip.around ?? -30, above: clip.above ?? 3, foot: true }); }
     const [p, t] = holds ? [clip.parts[0], 0] : moment(clip, still.matches ? clip.parts[0].steps[0]?.[1] ?? 0 : now + offset), a = turn() * Math.PI / 180, ca = e.ca * Math.cos(a) - e.sa * Math.sin(a), sa = e.sa * Math.cos(a) + e.ca * Math.sin(a);
     const ink = yellow ? onYellow(YELLOW) : onStage, back = yellow ? YELLOW : INK, { J } = figure(g, p, t, { ...e, ca, sa }, ink, back);
-    if (yellow && p.bed) mouseIn(g, J, p.bed, awake(p, t), lay);
+    if (yellow && p.bed) miceIn(g, J, p, awake(p, t), lay);
     return !(holds || (still.matches && !turn()));
   }, { every });
 }
@@ -267,16 +267,16 @@ function acts(canvas, which, { yellow = false, every = 0, offset = 0, holds = fa
 let sleeps = 0;
 scene($('.sleeper'), (g, w, h, now, step) => {
   const n = asCode($('#code').value).length / 8, to = body.dataset.page === 'join' ? n : 1; sleeps = still.matches ? to : mix(sleeps, to, 1 - Math.exp(-step * 7));
-  const breath = still.matches ? 0 : Math.max(0, Math.sin(now * 1.5)) * .1 * (1 - sleeps); lies(g, w, h, sleeps, Math.max(sleeps, breath)); return !still.matches;
+  const breath = still.matches ? 0 : Math.max(0, Math.sin(now * 1.5)) * .1 * (1 - sleeps); lies(g, w, h, sleeps, breath); return !still.matches;
 });
-function lies(g, w, h, up, bunch, ink) {
-  const k = Math.min(w / 300, h / 236), turn = -90 * (1 - up), half = mix(126, 92, bunch), belly = mix(38, 48, bunch), low = mix(belly + 3, half + 8, ease(up));
-  g.clearRect(0, 0, w, h); g.save(); g.translate(w / 2 + (6 - 36 * up) * k, h - 3 - low * k); g.scale(k, k); g.rotate(turn * Math.PI / 180); mouse(g, bunch, up, { lying: 1 - up, ...ink }); g.restore();
+function lies(g, w, h, wake, breath, ink) {
+  const up = upOf(wake), k = Math.min(w / 300, h / 236), turn = -Math.PI / 2 * (1 - up);
+  g.clearRect(0, 0, w, h); g.save(); g.translate(w / 2 + (6 - 36 * up) * k, h - 3); g.scale(k, k * (1 + breath * .5 * (1 - up))); g.translate(0, -groundOf(wake, wake, turn)); g.rotate(turn); mouse(g, wake, wake, ink); g.restore();
 }
 const runsRound = (canvas, ink) => scene(canvas, (g, w, h, now) => { g.clearRect(0, 0, w, h); ring(g, w / 2, h / 2, Math.min(w, h) * .33, still.matches ? .6 : (now * .32) % 1, ink); return !still.matches; });
 runsRound($('.runner'), INK); runsRound($('.away canvas'), YELLOW);
 const woke = { at: 0 }, dark = matchMedia('(prefers-color-scheme: dark)');
-scene($('.awake'), (g, w, h) => { const t = clamp((performance.now() - woke.at) / 600), up = still.matches ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; lies(g, w, h, clamp(up, 0, 1.06), clamp(up, 0, 1.08), dark.matches ? { ink: YELLOW, eye: '#fff' } : {}); return t < 1; });
+scene($('.awake'), (g, w, h) => { const t = clamp((performance.now() - woke.at) / 600), up = still.matches ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; lies(g, w, h, clamp(up, 0, 1.06), 0, dark.matches ? { ink: YELLOW, eye: '#fff' } : {}); return t < 1; });
 
 // The figure before it can be taken hold of, and goes back by itself
 { let turn = 0, held = null; const c = $('.acts canvas');

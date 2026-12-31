@@ -5,7 +5,7 @@
   "deep": "#362709",
   "stage": 2,
   "status": "Being built",
-  "line": "Wake the mouse.",
+  "line": "For the exercises you keep meaning to do.",
   "about": "It watches you do your exercises through the camera, counts what counts, and tells you what to do next. Show it a new move once, or just describe it, and it can guide you through that one too.",
   "links": {
     "site": "/pontiki"
@@ -44,6 +44,11 @@
       "at": "2026-12-28",
       "title": "Circles",
       "words": "Wrists, arms, legs and heads that go round, both ways."
+    },
+    {
+      "at": "2026-12-31",
+      "title": "Did you do your exercises?",
+      "words": "New letters, new words, somebody stirring a pot, and a mouse who sleeps in a ball."
     },
     {
       "title": "AI looks at your film",
