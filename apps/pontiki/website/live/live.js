@@ -275,8 +275,8 @@ function lies(g, w, h, wake, breath, ink) {
 }
 const runsRound = (canvas, ink) => scene(canvas, (g, w, h, now) => { g.clearRect(0, 0, w, h); ring(g, w / 2, h / 2, Math.min(w, h) * .33, still.matches ? .6 : (now * .32) % 1, ink); return !still.matches; });
 runsRound($('.runner'), INK); runsRound($('.away canvas'), YELLOW);
-const woke = { at: 0 }, dark = matchMedia('(prefers-color-scheme: dark)');
-scene($('.awake'), (g, w, h) => { const t = clamp((performance.now() - woke.at) / 600), up = still.matches ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; lies(g, w, h, clamp(up, 0, 1.06), 0, dark.matches ? { ink: YELLOW, eye: '#fff' } : {}); return t < 1; });
+const woke = { at: 0 };
+scene($('.awake'), (g, w, h) => { const t = clamp((performance.now() - woke.at) / 600), up = still.matches ? 1 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; lies(g, w, h, clamp(up, 0, 1.06), 0, {}); return t < 1; });
 
 // The figure before it can be taken hold of, and goes back by itself
 { let turn = 0, held = null; const c = $('.acts canvas');
