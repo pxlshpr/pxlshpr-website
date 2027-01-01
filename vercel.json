@@ -1,6 +1,7 @@
 {
   "redirects": [
-    { "source": "/kit", "destination": "/mothership", "permanent": false }
+    { "source": "/kit", "destination": "/mthrshp", "permanent": false },
+    { "source": "/mothership", "destination": "/mthrshp", "permanent": false }
   ],
   "headers": [
     {
