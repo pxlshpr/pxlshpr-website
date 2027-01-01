@@ -101,11 +101,17 @@ export class Pretend {
     const s = SETS[this.id], clip = s.clip, [p] = clip.parts, t = Math.max(this.t, 0), last = (l, t) => l.findLast(x => x[0] <= t) ?? l[0], isResting = this.rest !== null;
     const n = p.reps.findIndex(e => t < e), at = isResting ? 0 : n < 0 ? p.long - .02 : n ? .4 + t - p.reps[n - 1] : t, said = last(p.said, t), bones = [...p.bright].map(line).join(' ');
     const base = { page: 'doing', title: s.name, place: s.sets > 1 ? `Set ${this.set} of ${s.sets}` : undefined, bones, around: 'shoulders trunk', isMirrored: !!this.isMirrored, isPretend: true, clip: this.id, ...(this.paused === undefined ? {} : { paused: this.paused }) };
-    if (this.next) this.page({ page: 'breather', title: SETS[this.items[this.part + 1]].name, about: SETS[this.items[this.part + 1]].about, ready: SETS[this.items[this.part + 1]].ready, clip: this.items[this.part + 1], words: 'Next.', note: SETS[this.items[this.part + 1]].name, count: Math.ceil(this.rest), filled: 1, ...(this.paused === undefined ? {} : { paused: this.paused }) });
-    else if (isResting) this.page({ ...base, words: 'Rest.', note: 'He’s only dozing', count: Math.ceil(this.rest), filled: 1, press: { words: 'Go now', order: 'skipRest' } });
-    else if (how === 'done') this.page({ ...base, words: 'Opa!', note: 'Back to sleep, little mouse', count: 3, filled: 1 });
-    else if (this.t < 0) this.page({ ...base, words: 'Looking for you.', count: 0, filled: 0, starts: true });
-    else this.page({ ...base, words: said[1], note: said[2] || undefined, count: said[3], filled: said[4], starts: t < .5 });
+    // How many are done, the seconds of a hold or a rest, and where the mouse is: three things, each in its own place.
+    const done = p.reps.filter(e => e <= t).length, from = done ? p.reps[done - 1] : 0, part = how || isResting || done > 2 || this.t < 0 ? 0 : clamp((t - from) / (p.reps[done] - from)), holds = said[2] === 'Hold him there', hill = { reps: 1, wide: 1 }, parts = [];
+    for (let i = 0; i < s.sets; i++) parts.push(...(i ? [{ reps: 0, wide: .5 }] : []), hill, hill, hill);
+    const start = (this.set - 1) * 4, n3 = isResting || how ? 3 : done, left = s.sets * 3 - (this.set - 1) * 3 - n3, one = p.reps[1] - p.reps[0], more = left * one + (s.sets - this.set) * 15;
+    const counts = { reps: { done: n3, of: 3, isOfSets: false }, hasSeconds: s.sets > 1 || p.said.some(x => x[2] === 'Hold him there') || undefined, hills: { parts, at: start + n3 + part + (isResting ? .5 : 0) }, isAwake: !how && !isResting && this.t >= 0 && this.paused === undefined || undefined,
+      lasts: n3 + this.set > 2 && !how ? `about ${more < 60 ? `${Math.max(5, Math.round(more / 5) * 5)} s` : `${Math.round(more / 60)} min`} left` : undefined, seconds: isResting ? { left: Math.ceil(this.rest), gone: 1 - this.rest / 12, isHeldUp: false } : holds ? { left: said[3], gone: said[4], isHeldUp: false } : undefined };
+    if (this.next) this.page({ page: 'breather', title: SETS[this.items[this.part + 1]].name, about: SETS[this.items[this.part + 1]].about, ready: SETS[this.items[this.part + 1]].ready, clip: this.items[this.part + 1], words: 'Next.', note: SETS[this.items[this.part + 1]].name, count: Math.ceil(this.rest), filled: 1, seconds: { left: Math.ceil(this.rest), gone: 1 - this.rest / 9, isHeldUp: false }, ...(this.paused === undefined ? {} : { paused: this.paused }) });
+    else if (isResting) this.page({ ...base, ...counts, words: 'Rest.', note: 'He’s only dozing', count: Math.ceil(this.rest), filled: 1, press: { words: 'Go now', order: 'skipRest' } });
+    else if (how === 'done') this.page({ ...base, ...counts, words: 'Opa!', note: 'Back to sleep, little mouse', count: 3, filled: 1 });
+    else if (this.t < 0) this.page({ ...base, ...counts, words: 'Looking for you.', count: 0, filled: 0, starts: true });
+    else this.page({ ...base, ...counts, words: said[1], note: said[2] || undefined, count: said[3], filled: said[4], starts: t < .5 });
     const counted = p.reps.filter(e => e <= t).length; if (counted > this.was) this.knock = 1; if (said[2] === 'Hold him there' && said[3] !== this.held) this.knock ??= .35; this.held = said[3]; this.was = counted;
     if (this.role === 'eye') this.picture(s, clip, p, at, t, isResting);
   }

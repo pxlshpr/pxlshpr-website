@@ -31,7 +31,7 @@ export function open(d) {
   const all = d.parts.reduce((n, p) => n + p.frames, 0), data = new Float32Array(all * POINTS * 3);
   d.places.forEach((line, c) => { let v = 0; for (let f = 0; f < all; f++) { v += line[f] ?? 0; data[f * POINTS * 3 + c] = v / d.unit; } });
   let from = 0;
-  const parts = d.parts.map(p => { const o = { ...p, from, fps: d.fps, long: p.frames / d.fps, data, bright: new Set(p.bright), stool: p.stool.map(c => c.map(v => v / d.unit)) }; from += p.frames; return o; });
+  const parts = d.parts.map(p => { const o = { ...p, from, fps: d.fps, long: p.frames / d.fps, data, bright: new Set(p.bright), stool: p.stool.map(c => c.map(v => v / d.unit)), table: (p.table ?? []).map(c => c.map(v => v / d.unit)) }; from += p.frames; return o; });
   return { id: d.id, name: d.name, around: d.around, above: d.above, parts, long: parts.reduce((n, p) => n + p.long, 0), data, frames: all };
 }
 /** Which part of it, and where in that, at a time that goes round and round. */
@@ -51,18 +51,18 @@ export const awake = (p, t) => { const f = clamp(t, 0, p.long) * p.fps, a = min(
 
 // Looking at it -------------------------------------------------------------------------------------------------------------------------------
 const FAR = 3;
-/** Looks from `around` degrees (minus is from their own right) and `above`, so that everything it ever does fits the box and stands still in it. */
+/** Looks from `around` degrees (minus is from their own right) and `above`, so that everything it ever does fits the box and stands still in it. Legs that go out below the knees have room to. */
 export function eye(clip, box, { around = 0, above = 3, whole = false, foot = false } = {}) {
   const a = around * Math.PI / 180, h = above * Math.PI / 180, e = { ca: cos(a), sa: sin(a), ch: cos(h), sh: sin(h), s: 1, x: 0, y: 0, ty: .6 };
   let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
   const take = (d, i, wide) => { const q = see(e, d[i], d[i + 1], d[i + 2]), w = wide * q.k; l = min(l, q.x - w); r = max(r, q.x + w); t = min(t, q.y - w); b = max(b, q.y + w); };
   for (const p of clip.parts) for (let f = 0; f < p.frames; f += 3) {
-    const o = (p.from + f) * POINTS * 3, at = (n, w) => take(p.data, o + AT[n] * 3, w), arm = s => !p.fades || ['upperArm', 'forearm', 'hand', ...FINGERS].some(b => p.bright.has(b + s));
+    const o = (p.from + f) * POINTS * 3, at = (n, w) => take(p.data, o + AT[n] * 3, w), arm = s => !(p.fades || p.table.length) || ['upperArm', 'forearm', 'hand', ...FINGERS].some(b => p.bright.has(b + s));
     for (const n of ['earL', 'earR']) at(n, .085);
     at('nose', .012); at('shoulderL', .036); at('shoulderR', .036);
     for (const s of ['L', 'R']) if (arm(s)) { at('elbow' + s, .026); for (let j = 0; j < 21; j++) take(p.data, o + (HAND[s] + j) * 3, .009); }
-    if (!p.fades || whole) for (const s of ['L', 'R']) { at('knee' + s, .036); if (!p.legsFade || whole) { at('ankle' + s, .02); at('toe' + s, .014); } } else at('root', .02);
-    for (const c of p.stool) { take(c, 0, .013); take(c, 3, .006); }
+    if (!p.fades || whole) for (const s of ['L', 'R']) { at('knee' + s, .036); if (!p.legsFade || whole) { at('ankle' + s, .02); at('toe' + s, .014); } else take([0, 1, 2].map(c => mix(p.data[o + AT['knee' + s] * 3 + c], p.data[o + AT['ankle' + s] * 3 + c], .75)), 0, 0); } else at('root', .02);
+    if (!p.legsFade || whole) for (const c of p.stool) { take(c, 0, .013); take(c, 3, .006); }
   }
   e.s = min(box.w / (r - l), box.h / (b - t));
   e.x = box.x + box.w / 2 - (l + r) / 2 * e.s;
@@ -98,17 +98,38 @@ const spread = (g, a, b, stops) => { const l = g.createLinearGradient(a.x, a.y, 
 const gone = Array.from({ length: 9 }, (_, i) => `rgba(0,0,0,${1 - ease(i / 8)})`);
 
 // The figure ----------------------------------------------------------------------------------------------------------------------------------
-/** Draws it. `stage` is the colour behind it, which cuts near limbs out of far ones. Gives back where every joint is. */
-export function figure(g, p, t, e, ink, stage, { over = true, held = null } = {}) {
+/** Where every joint is in the picture. */
+function spots(p, t, e) {
   const q = pose(p, t), at = i => see(e, q[i * 3], q[i * 3 + 1], q[i * 3 + 2]), J = {}, H = { L: [], R: [] };
   for (const n of NAMES) J[n] = at(AT[n]);
   for (const s of ['L', 'R']) for (let i = 0; i < 21; i++) H[s].push(at(HAND[s] + i));
-  if (!over) return { J, H };
+  return { J, H };
+}
+/** Draws it. `stage` is the colour behind it, which cuts near limbs out of far ones. Gives back where every joint is.
+ * `from` is what it is on its way over from, `{ p, t, e, x }` with how far that has gone: the same exercise with the other arm, or by somebody who sat down. */
+export function figure(g, p, t, e, ink, stage, { over = true, held = null, from = null } = {}) {
+  const to = spots(p, t, e);
+  if (!over) return to;
+  if (!from) { draw(g, p, to, e, ink, stage, held); return to; }
+  // One body, half way, and each of the two drawn with it as it is, with its seat, its table and what is bright: the one goes as the other comes.
+  const was = spots(from.p, from.t, from.e), x = from.x, on = { J: Object.fromEntries(NAMES.map(n => [n, between(was.J[n], to.J[n], x)])), H: { L: was.H.L.map((a, i) => between(a, to.H.L[i], x)), R: was.H.R.map((a, i) => between(a, to.H.R[i], x)) } };
+  if (!p.stool.length !== !from.p.stool.length) lean(on, 4 * x * (1 - x));
+  const [a, b] = [[2, from.p, from.e], [3, p, e]].map(([i, q, eye]) => { const c = spare(i, g); draw(c, q, on, eye, ink, stage, held); return c.canvas; });
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1 - x; g.drawImage(a, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = x; g.drawImage(b, 0, 0); g.restore();
+  return on;
+}
+/** Whoever sits down or gets up leans into it: the back and the head about the hips, and the arms as they are, from wherever the shoulders go. */
+function lean({ J, H }, much) {
+  const a = (J.nose.x - (J.earL.x + J.earR.x) / 2) / (.066 * J.neck.k) * much * Math.PI / 12, c = cos(a), s = sin(a), o = J.root, turned = q => ({ ...q, x: o.x + (q.x - o.x) * c - (q.y - o.y) * s, y: o.y + (q.x - o.x) * s + (q.y - o.y) * c });
+  for (const k of ['L', 'R']) { const n = turned(J['shoulder' + k]), dx = n.x - J['shoulder' + k].x, dy = n.y - J['shoulder' + k].y, goes = q => ({ ...q, x: q.x + dx, y: q.y + dy }); for (const j of ['shoulder', 'elbow', 'wrist']) J[j + k] = goes(J[j + k]); H[k] = H[k].map(goes); }
+  for (const n of ['nose', 'neck', 'eyeL', 'eyeR', 'earL', 'earR']) J[n] = turned(J[n]);
+}
+function draw(g, p, { J, H }, e, ink, stage, held) {
   const has = b => p.bright.has(b), moves = s => ['upperArm', 'forearm', 'hand', ...FINGERS].some(b => has(b + s));
   const gap = J.shoulderL.d - J.shoulderR.d, away = abs(gap) < .07 ? null : gap > 0 ? 'L' : 'R', parts = [];
   const down = n => between(J.neck, J.root, n), still = p.fades ? spread(g, down(.36), down(.98), gone) : null;
-  const add = (paths, d, fill, cut = 1, fade = null) => parts.push({ paths, d, fill, cut, fade });
-  const limb = (a, b, bone, s, from, to, cut = 1, fade = null) => add([capsule(a, b)], (a.d + b.d) / 2, has(bone) ? spread(g, a, b, [from, to]) : s === away ? ink.far : ink.body, cut, fade ?? (moves(s) ? null : still));
+  const add = (paths, d, fill, cut = 1, fade = null, on = false) => parts.push({ paths, d, fill, cut, fade, on }), onTable = s => p.table.length > 0 && (p.on ?? []).includes(s);
+  const limb = (a, b, bone, s, from, to, cut = 1, fade = null, on = false) => add([capsule(a, b)], (a.d + b.d) / 2, has(bone) ? spread(g, a, b, [from, to]) : s === away ? ink.far : ink.body, cut, fade ?? (moves(s) ? null : still), on);
 
   // The trunk: from the neck down over the shoulders, in at the waist and out to the hips.
   const rows = [[0, .78, .036], [.1, .70, .048], [.25, .58, .060], [.42, .46, .060], [.6, .42, .054], [.75, .52, .053], [.9, .80, .053], [1, .92, .050]].map(([n, wide, thick]) => {
@@ -134,10 +155,10 @@ export function figure(g, p, t, e, ink, stage, { over = true, held = null } = {}
       limb(knee, ankle, 'shin' + s, s, ink.middle, ink.tip, 1, p.legsFade ? spread(g, knee, ankle, gone) : null);
       if (!p.legsFade) limb(ankle, round(J['toe' + s], .013), 'shin' + s, s, ink.tip, ink.tip, 0);
     }
-    limb(round(J['shoulder' + s], .034), round(J['elbow' + s], .025), 'upperArm' + s, s, ink.root, ink.middle);
+    limb(round(J['shoulder' + s], .034), round(J['elbow' + s], .025), 'upperArm' + s, s, ink.root, ink.middle, 1, null, onTable(s));
     const a = round(J['elbow' + s], .025), b = round(J['wrist' + s], .0165);
-    if (!has('forearm' + s) && (has('hand' + s) || has('middle' + s))) add([capsule(a, b)], (a.d + b.d) / 2, spread(g, a, b, [ink.body, ink.root]));
-    else limb(a, b, 'forearm' + s, s, ink.middle, blend(ink.middle, ink.tip, .35));
+    if (!has('forearm' + s) && (has('hand' + s) || has('middle' + s))) add([capsule(a, b)], (a.d + b.d) / 2, spread(g, a, b, [ink.body, ink.root]), 1, null, onTable(s));
+    else limb(a, b, 'forearm' + s, s, ink.middle, blend(ink.middle, ink.tip, .35), 1, null, onTable(s));
   }
   parts.sort((a, b) => b.d - a.d);
   const hands = ['L', 'R'].sort((a, b) => H[b][0].d - H[a][0].d), behind = s => H[s][0].d > (J.neck.d + J.root.d) / 2 + .012 && !FINGERS.some(f => has(f + s));
@@ -153,13 +174,14 @@ export function figure(g, p, t, e, ink, stage, { over = true, held = null } = {}
     if (grips) { const [palm, thumb, ...four] = out; return [palm, thumb, { draw: held.draw, fade }, ...four.sort((a, b) => b.d - a.d)]; }
     return out.sort((a, b) => b.d - a.d);
   };
-  const all = [...hands.filter(behind).flatMap(hand), ...parts, ...hands.filter(s => !behind(s)).flatMap(hand)], cut = max(1, e.s * .0076);
+  const handOf = s => hand(s).map(o => ({ ...o, on: onTable(s) })), cut = max(1, e.s * .0076); let all = [...hands.filter(behind).flatMap(handOf), ...parts, ...hands.filter(s => !behind(s)).flatMap(handOf)];
 
-  // What they sit on, behind them.
-  if (p.stool.length) {
-    for (const c of p.stool) { const a = round(see(e, c[0], c[1], c[2]), .009), b = round(see(e, c[3], c[4], c[5]), .006); g.fillStyle = ink.far; g.fill(capsule(a, b)); }
-    const top = hull(p.stool.map(c => round(see(e, c[0], c[1], c[2]), .013))); g.lineJoin = 'round'; g.lineWidth = cut * 2; g.strokeStyle = stage; g.stroke(top); g.fillStyle = ink.far; g.fill(top);
-  }
+  // What they sit on, behind them, and what stands under a table. Where the legs beside them go out before the floor, these do.
+  const legs = c => { const a = round(see(e, c[0], c[1], c[2]), .009), b = round(see(e, c[3], c[4], c[5]), .006); g.fillStyle = p.legsFade ? spread(g, a, b, [ink.far, `rgba(${rgb(ink.far).join()},0)`]) : ink.far; g.fill(capsule(a, b)); };
+  p.stool.forEach(legs); p.table.forEach(legs);
+  if (p.stool.length) { const top = hull(p.stool.map(c => round(see(e, c[0], c[1], c[2]), .013))); g.lineJoin = 'round'; g.lineWidth = cut * 2; g.strokeStyle = stage; g.stroke(top); g.fillStyle = ink.far; g.fill(top); }
+  // The table's top is in front of whoever sits at it, and under the arm that is on it.
+  if (p.table.length) all = [...all.filter(o => !o.on), { paths: [hull(p.table.map(c => round(see(e, c[0], c[1], c[2]), .011)))], fill: ink.far, cut: 1 }, ...all.filter(o => o.on)];
   const paint = (c, o, shade) => {
     if (o.draw) { if (!shade) o.draw(c, H); return; }
     c.lineJoin = 'round';
@@ -168,8 +190,13 @@ export function figure(g, p, t, e, ink, stage, { over = true, held = null } = {}
   };
   if (all.some(o => o.fade)) {
     // It is one finished drawing before any of it fades, and how much of each place is there goes by what is in front.
-    const m = g.getTransform(), [layer, veil] = [0, 1].map(i => { const c = spare(i, g.canvas); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.setTransform(m); return c; });
-    for (const o of all) { paint(layer, o); if (o.draw) { o.draw(veil, H); continue; } veil.globalCompositeOperation = 'destination-out'; paint(veil, o, '#000'); veil.globalCompositeOperation = 'source-over'; paint(veil, o, o.fade ?? '#000'); }
+    const [layer, veil] = [0, 1].map(i => spare(i, g));
+    // Each shape and its edge take the place of what was there before them: laid over one another, half of it and half of it are more than half.
+    const put = (how, path, shade) => { for (const [as, c] of [['destination-out', '#000'], ['source-over', shade]]) { veil.globalCompositeOperation = as; veil[how + 'Style'] = c; veil[how](path); } };
+    for (const o of all) {
+      paint(layer, o); if (o.draw) { o.draw(veil, H); continue; }
+      veil.lineJoin = 'round'; veil.lineWidth = cut * 2 * o.cut; for (const s of o.paths) { if (o.cut) put('stroke', s, o.fade ?? '#000'); put('fill', s, o.fade ?? '#000'); }
+    }
     layer.setTransform(1, 0, 0, 1, 0, 0); layer.globalCompositeOperation = 'destination-in'; layer.drawImage(veil.canvas, 0, 0);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(layer.canvas, 0, 0); g.restore();
   } else for (const o of all) paint(g, o);
@@ -178,7 +205,6 @@ export function figure(g, p, t, e, ink, stage, { over = true, held = null } = {}
     for (const b of p.bright) { const s = b.at(-1), n = b.slice(0, -1), two = { upperArm: ['shoulder', 'elbow'], forearm: ['elbow', 'wrist'], thigh: ['hip', 'knee'], shin: ['knee', 'ankle'], hand: ['wrist'] }[n] ?? (FINGERS.includes(n) ? ['wrist'] : []); for (const j of two) dots.add(j + s); }
     g.fillStyle = ink.joint; for (const j of dots) g.fill(disc(J[j].x, J[j].y, J[j].k * .0092));
   }
-  return { J, H };
 }
 /** A hand closed round something: every finger folded back over itself, the thumb laid across. */
 export function closed(h) {
@@ -188,10 +214,12 @@ export function closed(h) {
   return o;
 }
 const spares = [];
-function spare(i, like) {
-  const c = spares[i] ??= document.createElement('canvas').getContext('2d');
+/** Another sheet to draw on, empty, as large as this one and with its measure. */
+function spare(i, g) {
+  const c = spares[i] ??= document.createElement('canvas').getContext('2d'), like = g.canvas;
   if (c.canvas.width < like.width) c.canvas.width = like.width;
   if (c.canvas.height < like.height) c.canvas.height = like.height;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.setTransform(g.getTransform());
   return c;
 }
 
@@ -345,6 +373,53 @@ export function ring(g, x, y, r, share, ink = INK) {
     g.beginPath(); for (const q of [...side(1), ...side(-1).reverse()]) g.lineTo(...q); g.closePath(); g.fillStyle = ink; g.fill(); g.fill(disc(x, y - r, r * .06));
   }
   g.save(); g.translate(x + r * cos(to), y + r * sin(to)); g.rotate(to + Math.PI); g.scale(-r / 185, r / 185); g.translate(-22, 8); mouse(g, .62, 1, { ink, whiskers: false }); g.restore();
+}
+
+// The hills --------------------------------------------------------------------------------------------------------------------------------------
+const ROUGH = [1, .84, .95, .78, .9];
+/** Where everything is, with the hill he is on the widest and the highest. */
+function land(parts, at, from, to, most, long) {
+  const near = i => { const d = (i + .5 - at) / .8; return Math.exp(-d * d); }, high = (i, share, wide) => min(most * ROUGH[((i % 5) + 5) % 5] * share, wide * .86), width = to - from;
+  if (!parts.length) {
+    const first = Math.floor(at) - 7, unit = max(width / 7, long * .8), all = Array.from({ length: 22 }, (_, k) => ({ i: first + k, wide: first + k < 0 ? 1 : 1 + .7 * near(first + k) }));
+    const along = q => all.reduce((n, p) => n + p.wide * clamp(q - p.i), 0) * unit, x = min(along(at) - along(0) + from + long * .75, from + width * .42); let on = x - along(at);
+    return { pieces: all.map(p => { const wide = p.wide * unit, a = on; on += wide; return { from: a, to: on, high: p.i < 0 ? 0 : high(p.i, .62 + .38 * near(p.i), wide) }; }), x, start: max(x - along(at) + along(0) - long * .7, from - long), home: null };
+  }
+  const lens = 1.7 * clamp((parts.length - 3) / 5), lead = from + long * .72, home = to - long * .66, rise = lead + long * .3, wide = parts.map((p, i) => p.wide * (1 + lens * near(i))), unit = max(home - long * 1.05 - rise, 1) / wide.reduce((a, b) => a + b, 0);
+  let on = rise; const pieces = parts.map((p, i) => { const w = wide[i] * unit, a = on; on += w; return { from: a, to: on, high: p.reps === 0 ? 0 : high(i, (1 - lens / 1.7 * .42 * (1 - near(i))) * min(p.wide * .5 + .5, 1), w) }; });
+  const i = clamp(Math.floor(at), 0, parts.length), a = i === 0 ? lead : i < parts.length ? pieces[i].from : home, b = i < parts.length - 1 ? pieces[i].to : home;
+  return { pieces, x: a + (at - i) * (b - a), start: lead - long * .66, home };
+}
+/** How far along somebody is in all they set out to do: hills, the mouse on his way over them with his tail behind him, and his burrow at the end. With no `parts` there is no end to it. The app draws the same (App/Design/HillsPicture.swift).
+    `left`, `right` and `bottom` are what the screen keeps at its edges: the ground goes on under that. */
+export function hills(g, w, h, parts, at, wake, { left = 0, right = 0, bottom = 0, ink = INK, edge = YELLOW } = {}) {
+  const base = h - bottom - 7, width = w - left - right; if (width < 60 || base < 24) return;
+  const k = min(base * .54 / 170, width * .2 / 208), long = 208 * k, { pieces, x, start, home } = land(parts, at, left, w - right, base - 178 * k, long), TURN = -Math.PI / 2;
+  const height = q => { const p = pieces.find(p => q >= p.from && q < p.to); return p?.high ? p.high * sin(Math.PI * (q - p.from) / (p.to - p.from)) ** 1.3 : 0; }, point = q => [q, base - height(q)];
+  const line = (a, b) => { const n = max(Math.floor((b - a) / 2), 1); return Array.from({ length: n + 1 }, (_, i) => point(a + (b - a) * i / n)); };
+  const paint = (alpha, draw) => { g.globalAlpha = alpha; g.fillStyle = ink; g.beginPath(); draw(); g.fill(); g.globalAlpha = 1; };
+  paint(.14, () => {
+    g.rect(0, base, w, h - base); if (home === null) return;
+    const top = base - long * 1.06, foot = home - long * 1.06, lip = home - long * .62; g.moveTo(foot, base); g.bezierCurveTo(foot + long * .24, base, lip - long * .2, top, lip, top); g.lineTo(w, top); g.lineTo(w, base); g.closePath();
+  });
+  const rise = (a, b, dark) => { if (b > a) paint(dark, () => { g.moveTo(a, base); for (const q of line(a, b)) g.lineTo(...q); g.lineTo(b, base); g.closePath(); }); }, split = clamp(x, 0, w);
+  rise(0, split, .36); rise(split, min(w, home === null ? w : pieces.at(-1).to), .14);
+  if (home !== null) paint(1, () => { const r = long * .53, y = base - long * .37; g.moveTo(home - r, base); g.lineTo(home - r, y); g.arc(home, y, r, Math.PI, 0); g.lineTo(home + r, base); g.closePath(); });
+
+  // He is on all fours on whatever is under him, and asleep he lies there. There is a line round him, since all that is dark round him is as dark as he is.
+  const v = upOf(wake), lies = 1 - v, reach = long * .27, before = height(x - reach), after = height(x + reach), foot = max((before + after) / 2, height(x) - long * .06), turn = -atan2(after - before, 2 * reach) * .8 * (1 - .6 * lies), up = groundOf(.62, wake, TURN) * k;
+  const all = v < 1 ? blended(shapeOf(.62), v).line.map(q => q[1]) : [0], aside = (min(...all) + max(...all)) / 2 * lies * k;
+  const him = edge => { g.save(); g.translate(x + aside, base - foot); g.rotate(turn); g.translate(0, -up); g.rotate(-TURN); g.scale(-k, k); mouse(g, .62, wake, { ink, edge, whiskers: false, ...(edge ? { skin: PINK, eye: CREAM } : {}) }); g.restore(); };
+  him(edge);
+  // His tail: one shape over all that lies behind him, thin where he set off and thick where it joins him.
+  const back = [x - long * .4 * cos(turn) + up * sin(turn) * .8, base - foot - long * .4 * sin(turn) - up * .55 * v - 1], off = x - long * .66, way = off > start ? line(start, off) : [point(start)], [lx, ly] = way.at(-1);
+  if (back[0] > lx + 1) { const d = back[0] - lx, a = [lx + d * .45, min(point(lx + d * .45)[1], base)], b = [back[0] - d * .35, back[1]]; for (let i = 1; i <= 10; i++) way.push(cubic([lx, ly], a, b, back, i / 10)); }
+  if (way.length > 2) {
+    const thin = long * .022, thick = thin + long * .036 * min((back[0] - start) / long, 1), n = way.length;
+    const side = s => way.map(([px, py], i) => { const a = way[max(i - 1, 0)], b = way[min(i + 1, n - 1)], d = max(hypot(b[0] - a[0], b[1] - a[1]), 1e-6), t = (thin + (thick - thin) * (i / n) ** 2) * s; return [px - (b[1] - a[1]) / d * t, py + (b[0] - a[0]) / d * t]; });
+    paint(1, () => { for (const q of [...side(1), ...side(-1).reverse()]) g.lineTo(...q); g.closePath(); }); g.fillStyle = ink; g.fill(disc(...way[0], thin)); g.fill(disc(...way[n - 1], thick));
+  }
+  him(null);
 }
 
 // The pot ---------------------------------------------------------------------------------------------------------------------------------------

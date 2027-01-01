@@ -6,7 +6,7 @@ import { Pictures, opensH264 } from './pictures.js';
 import { Over, covering, roundArrow } from './over.js';
 import { Sound } from './sound.js';
 import { Camera, hasCamera } from './camera.js';
-import { open as opened, moment, awake, eye, figure, mouse, miceIn, upOf, groundOf, ring, onStage, onYellow, mix, clamp, ease, INK, CREAM, YELLOW } from '../figure.js';
+import { open as opened, moment, awake, eye, figure, mouse, miceIn, upOf, groundOf, ring, hills, onStage, onYellow, mix, clamp, ease, INK, CREAM, YELLOW } from '../figure.js';
 
 const $ = (s, o = document) => o.querySelector(s), $$ = (s, o = document) => [...o.querySelectorAll(s)], body = document.body;
 const still = matchMedia('(prefers-reduced-motion: reduce)'), asks = new URLSearchParams(location.search);
@@ -149,7 +149,7 @@ function show(p) {
   if (p.page === 'after') { free(); after(p, was.page !== 'after'); return go('after'); }
   doing(p, was);
 }
-function watching(p) { doing({ page: 'doing', title: p.title ?? 'This is the camera', words: 'Watching.', note: `${p.page === 'before' ? 'Start it' : 'Choose one'} on your ${phone.replace(/^Your /, '')}`, count: null, filled: 0, isIdle: true }, page); }
+function watching(p) { doing({ page: 'doing', title: p.title ?? 'This is the camera', words: 'I’m following along.', note: `${p.page === 'before' ? 'Start it' : 'Choose one'} on your ${phone.replace(/^Your /, '')}`, isIdle: true }, page); }
 
 function lists() {
   if (!list) return;
@@ -174,10 +174,18 @@ function after(p, isNew) {
   if (isNew) { pictures.clear(); woke.at = performance.now(); if (document.fullscreenElement && body.dataset.full) document.exitFullscreen().catch(() => {}); }
 }
 
-let wants = 0, filled = 0;
+/** An app from before build 54 has one number for the reps and the seconds alike: "6 of 10", then "4 seconds left". Here each has its place, so what it said of the reps last is kept. */
+let before54 = { done: 0 };
+function told(p) {
+  if (p.reps || p.seconds || p.count === undefined || p.count === null) return p;
+  const [, n, of] = /^(\d+) (?:of (\d+)|done)/.exec(p.spoken ?? '') ?? []; if (n !== undefined) before54 = { done: +n, ...(of ? { of: +of } : {}) };
+  const r = before54, some = r.of ? Math.ceil(r.of / 12) : 1, parts = r.of ? Array.from({ length: Math.ceil(r.of / some) }, () => ({ reps: some, wide: 1 })) : [], seconds = n === undefined ? { left: p.count, gone: p.filled ?? 0 } : undefined;
+  return { ...p, hasSeconds: !!seconds, seconds, ...(p.page === 'breather' ? {} : { reps: r, hills: { parts, at: r.done / some }, isAwake: !p.starts && p.note !== 'He’s only dozing' && p.words !== 'Opa!' }) };
+}
 function doing(p, was) {
+  p = told(p);
   const put = (s, t, o = live) => { const el = $(s, o); if (el.textContent !== (t ?? '')) el.textContent = t ?? ''; return el; }, on = (c, v) => live.classList.toggle(c, !!v);
-  if (body.dataset.page !== 'live') { filled = 0; go('live'); hold(); arrange(); }
+  if (body.dataset.page !== 'live') { trek.n = null; go('live'); hold(); arrange(); }
   put('.name h1', p.page === 'breather' ? '' : p.title); put('.place', p.place);
   put('.says', p.isPretend ? 'An example, by somebody made up' : p.isFilming ? 'Recording' : role === 'eye' ? 'This is the camera' : '');
   const way = $('.way', live), w = p.way, wKey = JSON.stringify(w ?? 0);
@@ -191,42 +199,52 @@ function doing(p, was) {
   put('p', p.paused && p.paused !== 'Paused' ? p.paused : '', $('.waits')); if (p.trouble) { put('h1', p.trouble.title, $('.trouble')); put('p', p.trouble.words, $('.trouble')); }
   if (p.page === 'asking') { on('is-paused', false); }
   const words = p.words ?? '', note = p.note ?? '';
-  if ($('.words', live).textContent !== words || $('.note', live).textContent !== note) { put('.words', words); put('.note', note); fit(); }
-  const b = $('.ring b', live), n = p.count === null || p.count === undefined ? '' : String(p.count); if (b.textContent !== n) { b.textContent = n; sizes(); }
-  $('.ring', live).setAttribute('aria-label', p.spoken ?? n); wants = p.filled ?? 0;
+  if ($('.words', live).textContent !== words || $('.note', live).textContent !== note) says(words, note);
+  const r = p.reps, sec = p.seconds, has = (c, v) => panel.classList.toggle(c, !!v), lasts = $('.lasts', panel), wide = panel.classList.contains('has-seconds');
+  has('has-seconds', p.hasSeconds || sec); has('counts', sec); has('held-up', sec?.isHeldUp); if (wide !== panel.classList.contains('has-seconds')) fit();
+  if (sec) { put('b', String(sec.left), $('.seconds')).classList.toggle('long', sec.left > 9); put('i', 'sec', $('.seconds')); $('.seconds').style.setProperty('--gone', clamp(sec.gone) * 100); }
+  $('.count', panel).hidden = !r; if (r) { put('b', String(r.done), $('.count', panel)); put('.of', r.of ? `of ${r.of}${r.isOfSets ? ' sets' : ''}` : 'No number set', panel).classList.toggle('none', !r.of); }
+  if (lasts.dataset.of !== (p.lasts ?? '')) { lasts.dataset.of = p.lasts ?? ''; const [a, ...more] = (p.lasts ?? '').split(' '); lasts.replaceChildren(...[a, more.join(' ')].filter(Boolean).map((t, i) => { const e = document.createElement('span'); e.textContent = i ? t : t + ' '; return e; })); }
+  trek.to = p.hills; trek.wake = p.isAwake ? 1 : 0;
   for (const [s, hide] of [['.flip', p.isPretend && !pretends], ['.sound', role === 'eye'], ['.pause', p.isIdle], ['.close', false]]) $(s, $('.buttons')).hidden = !!hide;
   if (p.title !== was.title || p.page !== was.page) over.lay = {};
 }
 
 // Where things are ---------------------------------------------------------------------------------------------------------------------------
 let shape = .5625;
+const set = all => { for (const [k, v] of Object.entries(all)) live.style.setProperty('--' + k, typeof v === 'number' ? v + 'px' : v); };
 /** The picture and the panel share the room: over each other when it is tall, side by side when it is wide, and the panel has what the picture leaves. */
 function arrange() {
   const w = innerWidth, h = innerHeight, tall = w / h < .92;
   live.classList.toggle('beside', !tall);
   if (tall) {
-    const foot = Math.min(216, h * .34); live.style.setProperty('--foot', `calc(${foot}px + var(--b))`); live.classList.remove('roomy', 'low-wide');
+    const foot = clamp(h * .345, 226, 300); set({ foot: `calc(${foot}px + var(--b))`, hills: clamp(h * .105, 62, 92), number: clamp(foot * .255, 56, 78), round: clamp(foot * .33, 78, 98) }); live.classList.remove('roomy', 'low-wide');
   } else {
     const least = h < 480 ? 236 : 320, side = clamp(w - h * shape * 1.02, least, w * (shape > 1 ? .4 : .62)), roomy = side > 380 && h > 620;
-    live.style.setProperty('--panel', side + 'px'); live.classList.toggle('roomy', roomy); live.classList.toggle('low-wide', h < 480);
+    set({ panel: side, hills: clamp(h * .17, 66, 170), number: h < 480 ? 62 : Math.min(side * .27, h * .2, 280), round: h < 480 ? 78 : clamp(side * .25, 88, 210) }); live.classList.toggle('roomy', roomy); live.classList.toggle('low-wide', h < 480);
   }
-  sizes(); fit(); const now = [w, h].join(); if (wished !== now) { wished = now; wish(); }
+  const s = getComputedStyle(panel), at = $('.hills', live).getBoundingClientRect(); trek.edges = { right: tall ? parseFloat(s.paddingRight) - 18 : 0, left: tall ? parseFloat(s.paddingLeft) - 18 : 0, bottom: at.height - parseFloat(live.style.getPropertyValue('--hills')) };
+  fit(); const now = [w, h].join(); if (wished !== now) { wished = now; wish(); }
 }
 /** The words are as large as their place lets them be: they are read from where somebody stands to be filmed. */
 function fit() {
   if (body.dataset.page !== 'live') return;
-  const said = $('.said', live), words = $('.words', live), box = panel.getBoundingClientRect(), side = live.classList.contains('beside'), low = live.classList.contains('low-wide');
-  const most = side ? low ? box.height * .36 : box.height * (live.classList.contains('roomy') ? .36 : .42) : box.height - 20, wide = words.clientWidth;
-  let size = side ? low ? 26 : clamp(box.width * .12, 30, 76) : clamp(innerWidth * .086, 26, 40);
-  // A long word may not run into the ring.
-  for (; size > 17; size -= size > 40 ? 2 : 1) { words.style.setProperty('--loud', size + 'px'); if (said.offsetHeight <= most && words.scrollWidth <= wide + 1 && (side || size < 25 || words.offsetHeight < size * 3.3)) break; }
+  const said = $('.said', live), words = $('.words', live), box = panel.getBoundingClientRect(), side = live.classList.contains('beside'), low = live.classList.contains('low-wide'), most = live.classList.contains('roomy') ? box.height * .36 : $('.head', live).clientHeight;
+  let size = side ? low ? 34 : clamp(box.width * .12, 30, 76) : clamp(innerWidth * .104, 28, 44);
+  for (; size > 17; size -= size > 40 ? 2 : 1) { words.style.setProperty('--loud', size + 'px'); if (said.offsetHeight <= most && words.scrollWidth <= words.clientWidth + 1) break; }
 }
-function sizes() { const r = $('.ring', live), s = Math.min(r.clientWidth, r.clientHeight), n = $('b', r).textContent.length; r.style.setProperty('--big', s * (n > 2 ? .194 : n > 1 ? .265 : .4) + 'px'); }
+/** Word after word comes up from below, each of them whole, and what was there is gone at once: the app's own way (`WordsIn`, App/Design/Steady.swift). With less motion they only fade. */
+function says(words, note) {
+  const all = words.split(' ').filter(Boolean).map(w => Object.assign(document.createElement('span'), { textContent: w })), under = $('.note', live), calm = still.matches;
+  under.textContent = note;
+  $('.words', live).replaceChildren(...all.flatMap((e, n) => n ? [' ', e] : [e])); fit();
+  [...all, under].forEach((e, n) => e.animate(calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(16px)', filter: 'blur(5px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: calm ? 150 : 240, delay: calm ? 0 : n * Math.min(40, 180 / all.length), easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+}
 addEventListener('resize', arrange); document.fonts?.ready.then(() => { arrange(); wake(); });
 
 // Drawn on one clock -------------------------------------------------------------------------------------------------------------------------
 const scenes = new Set(), views = new IntersectionObserver(all => { for (const e of all) { const s = e.target.scene; if (s) { s.on = e.isIntersecting; if (s.on) { s.fresh = true; wake(); } } } }, { rootMargin: '60px' });
-/** `draw(g, w, h, now, step)`: false means it has nothing that moves. */
+/** `draw(g, w, h, now, step)`: false means it has nothing that moves, and 'now' that the next one can't wait for `every`. */
 function scene(canvas, draw, { every = 0 } = {}) {
   const s = { canvas, g: canvas.getContext('2d'), draw, every, last: 0, on: false, fresh: true, w: 0, h: 0 }; canvas.scene = s; scenes.add(s);
   new ResizeObserver(() => { s.fresh = true; wake(); }).observe(canvas); views.observe(canvas); return s;
@@ -238,11 +256,11 @@ function tick(t) {
   for (const s of scenes) {
     if (!s.canvas.isConnected) { scenes.delete(s); views.unobserve(s.canvas); continue; }
     if (!s.on) continue;
-    if (s.every && t - s.last < s.every && !s.fresh) { any = true; continue; }
+    if (s.every && t - s.last < s.every && !s.fresh && !s.busy) { any = true; continue; }
     if (s.fresh) { const w = s.canvas.clientWidth, h = s.canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2), W = Math.round(w * d), H = Math.round(h * d); if (s.canvas.width !== W || s.canvas.height !== H) { s.canvas.width = W; s.canvas.height = H; } Object.assign(s, { w, h, d }); }
     if (!s.w || !s.h) continue;
     s.g.setTransform(s.d, 0, 0, s.d, 0, 0);
-    if (s.draw(s.g, s.w, s.h, t / 1000, s.every ? (t - s.last) / 1000 : step) !== false) any = true;
+    const more = s.draw(s.g, s.w, s.h, t / 1000, s.every ? (t - s.last) / 1000 : step); s.busy = more === 'now'; if (more !== false) any = true;
     s.last = t; s.fresh = false;
   }
   if (any) requestAnimationFrame(tick); else runs = false;
@@ -250,16 +268,26 @@ function tick(t) {
 
 /** The figure of an exercise. It is asked for when it is first seen, and the app makes it then. */
 const need = id => { if (id && !clips.has(id) && (line || pretends)) { clips.set(id, null); ask('clip', { id }); } return id ? clips.get(id) : null; };
-/** It does the exercise, over and over. `turn` is by how much somebody has turned it. */
+/** It does the exercise, over and over. `turn` is by how much somebody has turned it. When it is the same one done another way by now (they sat down, or it is the other arm), the figure goes over to that in
+ * one movement, and what it shows goes on all the while: `LikeFigure` in the app. */
 function acts(canvas, which, { yellow = false, every = 0, offset = 0, holds = false, turn = () => 0 } = {}) {
-  let was = '', e, lay = {};
+  let on = null, was = null, size = '', lay = {}; const own = id => id?.split('~')[0], sits = c => c.parts[0].stool.length + c.parts[0].table.length;
   return scene(canvas, (g, w, h, now) => {
-    const clip = need(which()); g.clearRect(0, 0, w, h); if (!clip) return line || pretends ? true : false;
-    const key = clip.id + w + '|' + h, up = clip.parts[0].fades; if (key !== was) { was = key; lay = {}; e = eye(clip, { x: w * .1, y: h * (up ? .13 : .07), w: w * .8, h: h * (up ? .87 : .86) }, { around: clip.around ?? -30, above: clip.above ?? 3, foot: true }); }
-    const [p, t] = holds ? [clip.parts[0], 0] : moment(clip, still.matches ? clip.parts[0].steps[0]?.[1] ?? 0 : now + offset), a = turn() * Math.PI / 180, ca = e.ca * Math.cos(a) - e.sa * Math.sin(a), sa = e.sa * Math.cos(a) + e.ca * Math.sin(a);
-    const ink = yellow ? onYellow(YELLOW) : onStage, back = yellow ? YELLOW : INK, { J } = figure(g, p, t, { ...e, ca, sa }, ink, back);
+    const look = clip => { const up = clip.parts[0].fades; return eye(clip, { x: w * .1, y: h * (up ? .13 : .07), w: w * .8, h: h * (up ? .87 : .86) }, { around: clip.around ?? -30, above: clip.above ?? 3, foot: true }); };
+    const id = which(), next = need(id), isSame = on && own(on.clip.id) === own(id); g.clearRect(0, 0, w, h);
+    // Until the next one has come, the one before it goes on.
+    if (!next && !isSame) { on = was = null; return line || pretends ? true : false; }
+    if (next && next !== on?.clip) {
+      was = isSame && !still.matches ? { ...on, since: now, over: sits(on.clip) === sits(next) ? .7 : 1.1 } : null; if (isSame && still.matches) canvas.animate([{ opacity: 0 }, { opacity: 1 }], 350);
+      on = { clip: next, e: look(next) }; lay = {};
+    }
+    if (size !== w + '|' + h) { size = w + '|' + h; on.e = look(on.clip); if (was) was.e = look(was.clip); lay = {}; }
+    const gone = was ? (now - was.since) / was.over : 1; if (gone >= 1) was = null;
+    const time = still.matches ? on.clip.parts[0].steps[0]?.[1] ?? 0 : now + offset, a = turn() * Math.PI / 180, turned = e => ({ ...e, ca: e.ca * Math.cos(a) - e.sa * Math.sin(a), sa: e.sa * Math.cos(a) + e.ca * Math.sin(a) });
+    const [p, t] = holds ? [on.clip.parts[0], 0] : moment(on.clip, time), [q, u] = was ? holds ? [was.clip.parts[0], 0] : moment(was.clip, time) : [], ink = yellow ? onYellow(YELLOW) : onStage;
+    const { J } = figure(g, p, t, turned(on.e), ink, yellow ? YELLOW : INK, { from: was && { p: q, t: u, e: turned(was.e), x: ease(gone) } });
     if (yellow && p.bed) miceIn(g, J, p, awake(p, t), lay);
-    return !(holds || (still.matches && !turn()));
+    return was ? 'now' : !(holds || (still.matches && !turn()));
   }, { every });
 }
 
@@ -283,7 +311,13 @@ scene($('.awake'), (g, w, h) => { const t = clamp((performance.now() - woke.at) 
   acts(c, () => page.clip, { turn: () => { if (!held && turn) turn = Math.abs(turn) < .3 ? 0 : turn * .95; return turn; } });
   c.addEventListener('pointerdown', e => { held = { x: e.clientX, turn }; c.setPointerCapture(e.pointerId); }); c.addEventListener('pointermove', e => { if (held) turn = held.turn + (e.clientX - held.x) * .45; }); for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => held = null); }
 acts($('.starts canvas'), () => page.clip, { holds: true, every: 200 }); acts($('.breather canvas'), () => page.clip); acts($('.panel .figure'), () => page.clip, { yellow: true });
-scene($('.ring canvas', live), (g, w, h, now, step) => { filled = still.matches || Math.abs(wants - filled) < .001 ? wants : mix(filled, wants, 1 - Math.exp(-step * 9)); g.clearRect(0, 0, w, h); ring(g, w / 2, h / 2, Math.min(w, h) * .33, filled); });
+/** The mouse on his way: where the app says he is, a little after it. Another number is another land. */
+const trek = { n: null, at: 0, up: 0, wake: 0, to: null, edges: {} };
+scene($('.hills', live), (g, w, h, now, step) => {
+  g.clearRect(0, 0, w, h); const to = trek.to; if (!to) return; const near = (a, b, k) => still.matches || Math.abs(a - b) < .002 ? b : mix(a, b, 1 - Math.exp(-step * k));
+  if (trek.n !== to.parts.length) Object.assign(trek, { n: to.parts.length, at: to.at, up: trek.wake });
+  trek.at = near(trek.at, to.at, 7); trek.up = near(trek.up, trek.wake, 6); hills(g, w, h, to.parts, trek.at, trek.up, trek.edges);
+});
 
 /** What the camera sees, with everything that is drawn on the person. */
 let sharp = null, dims = 0;
