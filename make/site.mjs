@@ -110,7 +110,7 @@ ${bar('#me', 'Who I am')}
   <code class="one">&lt;flick-video src="film.mp4"&gt;</code>
   <div class="gos"><a class="go" href="/flick">Try it</a><a class="go second tint" href="/flick/developers">How it works</a></div>
   </div></div>
-  <div class="small"><a href="/glidekeys"><b>GlideKeys</b><span>A floating keyboard for one thumb, swiped. In my own apps first.</span></a><a href="https://github.com/pxlshpr/GlassNumPad"><b>GlassNumPad</b><span>A number pad in glass for SwiftUI, with a calculator inside.</span></a><a href="https://github.com/pxlshpr/PhotoPicker"><b>PhotoPicker</b><span>A photo and video picker for SwiftUI that is yours to shape.</span></a><a href="https://github.com/pxlshpr/Shipyard"><b>Shipyard</b><span>The charts, sliders and buttons my own apps share.</span></a></div>
+  <div class="small"><a href="/glidekeys"><b>GlideKeys</b><span>A floating keyboard for your app, swiped with one thumb.</span></a><a href="https://github.com/pxlshpr/GlassNumPad"><b>GlassNumPad</b><span>A number pad in glass for SwiftUI, with a calculator inside.</span></a><a href="https://github.com/pxlshpr/PhotoPicker"><b>PhotoPicker</b><span>A photo and video picker for SwiftUI that is yours to shape.</span></a><a href="https://github.com/pxlshpr/Shipyard"><b>Shipyard</b><span>The charts, sliders and buttons my own apps share.</span></a></div>
 </div></section>
 <section class="sec hue c-gold" id="me"><div class="wrap">
   <h2>Hi, I’m Ahmed</h2>

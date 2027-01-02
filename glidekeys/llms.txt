@@ -2,11 +2,11 @@
 
 A small keyboard that floats over an iPhone or iPad app (iOS 26 and later) and is swiped with one thumb. A Swift package. It works only
 inside the apps that take it in, in every ordinary text box, with nothing to change in the boxes. The guide for people: https://pxlshpr.app/glidekeys
-The code is not open yet: in my own projects it is at ../Packages/GlideKeys, and its README.md has how it is made and how to change it.
+The code: https://github.com/pxlshpr/GlideKeys (MIT; the word data keeps its own terms, NOTICE.md). Its README.md has how it is made and how to change it.
 
 ## Put it in
 
-project.yml (xcodegen), by path, since it is compiled optimised:
+Clone it beside the app and add it by path, not by address (it is compiled optimised, which Swift only allows by path). In project.yml (xcodegen):
 
     packages:
       GlideKeys: { path: ../Packages/GlideKeys }
