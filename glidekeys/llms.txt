@@ -25,7 +25,8 @@ In the app's settings: `Form { FloatingKeyboardSettings() }`. It is off until so
 
 - `.floatingKeyboardKeepsClear()` on whatever it must never cover while somebody writes (a whole chat bar, its Send button too).
 - `.makesRoomForFloatingKeyboard()` on a list that should keep room under its last row.
-- An app that listens for keyboardWillShow takes it for a keyboard only when `!FloatingKeyboard.shared.isUp`.
+- An app that listens for keyboardWillShow takes it for a keyboard only when `!FloatingKeyboard.shared.leavesFootFree`.
+- `.floatingKeyboardStepsAside(while: menuShown)` where the app draws a menu of its own. The system's menus are seen without it.
 
 ## What can be set (FloatingKeyboard.shared)
 
@@ -34,9 +35,12 @@ In the app's settings: `Form { FloatingKeyboardSettings() }`. It is off until so
 - feels: any of .letters (each letter come to), .recognised (a word made out under way), .words (a word going in)
 - accent, hapticsAllowed, onEvent. serves: say no for a box that should keep the system's keyboard
 - teach(["Names", "it", "should", "know"]), forget(), useSystemKeyboard()
+- putAway(), bringBack(): what the chevron and a tap on a box do. Put away, it stays so from box to box until one is tapped
+- quick: ten emoji, or anything short, first under #+=
 - frame: where the panel is, nil while away. isUp: the box being written in has it
 
-Numbers have a row of their own; , ? ! . are always there; a letter held gives the mark in its corner.
+It starts under the text box, which rises over it as over the system's keyboard. Dragged up it floats; let go low it is under the box again;
+flicked down it is away. Numbers have a row of their own; , ’ ? . are always there; a key held gives the mark in its corner.
 
 ## Left to the system's keyboard
 
@@ -48,6 +52,6 @@ Passwords, numbers, email and web addresses, VoiceOver, a real keyboard.
 - After any change to how swipes are read, run glide-bench (README). To beat: 89.5% right first time, 96.9% in the first four, of 7,147 real swipes.
 - SwipeReader reads a swipe, TapReader a mistyped word, Writer does spaces and capitals, Placement where it stands, BoardView and KeysView draw it.
 
-Not there yet: emoji, accents, other languages, phrases swiped without lifting, learning from your own swipes.
+Not there yet: every emoji, accents, other languages, phrases swiped without lifting, learning from your own swipes.
 
 Words: FrequencyWords by Hermit Dave (CC BY-SA 4.0), Tatoeba (CC BY 2.0). Swipes for testing: FUTO (MIT). An app that ships it names the first two.
