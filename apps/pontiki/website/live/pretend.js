@@ -66,7 +66,7 @@ export class Pretend {
     if (o === 'start' && this.now?.page === 'before') { this.counted = 0; this.done = []; this.begin(0); }
     else if (o === 'pause') { this.paused = 'Paused'; this.look(); } else if (o === 'resume') { this.paused = undefined; }
     else if (o === 'skipRest') this.rest = 0; else if (o === 'skipBreather') this.rest = 0;
-    else if (o === 'end') this.after(); else if (o === 'flip') { this.isMirrored = !this.isMirrored; this.film.key = true; } else if (o === 'fresh') this.film.key = true;
+    else if (o === 'end') this.after(); else if (o === 'flip') { this.isMirrored = !this.isMirrored; this.film.key = true; } else if (o === 'widen') this.isWide = !this.isWide; else if (o === 'fresh') this.film.key = true;
   }
   stop() { clearInterval(this.beat); this.beat = null; this.paused = undefined; }
 
@@ -100,7 +100,7 @@ export class Pretend {
   look(how) {
     const s = SETS[this.id], clip = s.clip, [p] = clip.parts, t = Math.max(this.t, 0), last = (l, t) => l.findLast(x => x[0] <= t) ?? l[0], isResting = this.rest !== null;
     const n = p.reps.findIndex(e => t < e), at = isResting ? 0 : n < 0 ? p.long - .02 : n ? .4 + t - p.reps[n - 1] : t, said = last(p.said, t), bones = [...p.bright].map(line).join(' ');
-    const base = { page: 'doing', title: s.name, place: s.sets > 1 ? `Set ${this.set} of ${s.sets}` : undefined, bones, around: 'shoulders trunk', isMirrored: !!this.isMirrored, isPretend: true, clip: this.id, ...(this.paused === undefined ? {} : { paused: this.paused }) };
+    const base = { page: 'doing', title: s.name, place: s.sets > 1 ? `Set ${this.set} of ${s.sets}` : undefined, bones, around: 'shoulders trunk', isWide: !!this.isWide, isMirrored: !!this.isMirrored, isPretend: true, clip: this.id, ...(this.paused === undefined ? {} : { paused: this.paused }) };
     // How many are done, the seconds of a hold or a rest, and where the mouse is: three things, each in its own place.
     const done = p.reps.filter(e => e <= t).length, from = done ? p.reps[done - 1] : 0, part = how || isResting || done > 2 || this.t < 0 ? 0 : clamp((t - from) / (p.reps[done] - from)), holds = said[2] === 'Hold him there', hill = { reps: 1, wide: 1 }, parts = [];
     for (let i = 0; i < s.sets; i++) parts.push(...(i ? [{ reps: 0, wide: .5 }] : []), hill, hill, hill);

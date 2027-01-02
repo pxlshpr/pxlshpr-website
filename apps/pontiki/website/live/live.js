@@ -11,6 +11,7 @@ import { open as opened, moment, awake, eye, figure, mouse, miceIn, upOf, ground
 const $ = (s, o = document) => o.querySelector(s), $$ = (s, o = document) => [...o.querySelectorAll(s)], body = document.body;
 const still = matchMedia('(prefers-reduced-motion: reduce)'), asks = new URLSearchParams(location.search);
 const ICONS = {
+  wide: '<circle cx="12" cy="7.2" r="2.9"/><path d="M6.6 19v-1.4a5.4 5.4 0 0 1 10.8 0V19M4.6 8 2 10.6l2.6 2.6M19.4 8l2.6 2.6-2.6 2.6"/>',
   flip: '<path d="M4 9a2 2 0 0 1 2-2h1.6l1.2-2h6.4l1.2 2H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9.2 13.4a3 3 0 0 1 5.3-1.6m.3 1.8a3 3 0 0 1-5.3 1.6"/><path d="M14.8 9.9v2h-2M9.2 17.1v-2h2" stroke-width="1.8"/>',
   quiet: '<path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500z"/><path d="m16 10 4.500 4.500m0-4.500L16 14.500"/>',
   sound: '<path d="M4 9.5v5h3.5L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6m2.700-8.700a8 8 0 0 1 0 11.400"/>',
@@ -206,7 +207,9 @@ function doing(p, was) {
   $('.count', panel).hidden = !r; if (r) { put('b', String(r.done), $('.count', panel)); put('.of', r.of ? `of ${r.of}${r.isOfSets ? ' sets' : ''}` : 'No number set', panel).classList.toggle('none', !r.of); }
   if (lasts.dataset.of !== (p.lasts ?? '')) { lasts.dataset.of = p.lasts ?? ''; const [a, ...more] = (p.lasts ?? '').split(' '); lasts.replaceChildren(...[a, more.join(' ')].filter(Boolean).map((t, i) => { const e = document.createElement('span'); e.textContent = i ? t : t + ' '; return e; })); }
   trek.to = p.hills; trek.wake = p.isAwake ? 1 : 0;
-  for (const [s, hide] of [['.flip', p.isPretend && !pretends], ['.sound', role === 'eye'], ['.pause', p.isIdle], ['.close', false]]) $(s, $('.buttons')).hidden = !!hide;
+  const wider = $('.wide', $('.buttons')); wider.setAttribute('aria-pressed', String(!!p.isWide));
+  // Only where the camera in the app has something wider, and never for this browser's own.
+  for (const [s, hide] of [['.wide', role === 'eye' || p.isWide == null], ['.flip', p.isPretend && !pretends], ['.sound', role === 'eye'], ['.pause', p.isIdle], ['.close', false]]) $(s, $('.buttons')).hidden = !!hide;
   if (p.title !== was.title || p.page !== was.page) over.lay = {};
 }
 
@@ -342,7 +345,7 @@ function free() { lock?.release().catch(() => {}); lock = null; }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && body.dataset.page === 'live') hold(); wake(); });
 
 // What is pressed ----------------------------------------------------------------------------------------------------------------------------
-for (const [s, n] of [['.flip', 'flip'], ['.sound', 'quiet'], ['.pause', 'pause'], ['.close', 'x']]) for (const b of $$(`button${s}`)) b.innerHTML = icon(n);
+for (const [s, n] of [['.wide', 'wide'], ['.flip', 'flip'], ['.sound', 'quiet'], ['.pause', 'pause'], ['.close', 'x']]) for (const b of $$(`button${s}`)) b.innerHTML = icon(n);
 const code = $('#code'), typed = () => { const c = asCode(code.value); code.value = c.length > 4 ? spoken(c) : c; $('.ask .press').disabled = !isCode(c); wake(); return c; };
 code.addEventListener('input', () => { const c = typed(); $('.why').textContent = ''; if (isCode(c)) connect(c); });
 $('.ask form').addEventListener('submit', e => { e.preventDefault(); const c = typed(); if (isCode(c)) connect(c); });
@@ -350,7 +353,7 @@ $('.finding .stop').onclick = leave; $('.away .new').onclick = leave; $('.leave'
 $('.before .start').onclick = () => { order('start'); if (matchMedia('(pointer: coarse)').matches && document.fullscreenEnabled) { body.dataset.full = '1'; document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } };
 $('.before .close').onclick = () => { buzz(); ask('close'); }; $('.after .done').onclick = () => { buzz(); ask('close'); };
 const paused = () => page.paused !== undefined, pause = () => { if (body.dataset.page === 'live' && !page.isIdle && page.page === 'doing') order(paused() ? 'resume' : 'pause'); };
-$('.buttons .pause').onclick = pause; $('.buttons .flip').onclick = () => { if (role === 'eye') { buzz(); camera.flip(); } else order('flip'); };
+$('.buttons .pause').onclick = pause; $('.buttons .wide').onclick = () => order('widen'); $('.buttons .flip').onclick = () => { if (role === 'eye') { buzz(); camera.flip(); } else order('flip'); };
 $('.buttons .close').onclick = () => { if (role === 'eye' && page.page !== 'doing') { buzz(); ask('eye', { on: false }); be('screen'); } else if (page.page === 'doing' && !paused()) order('pause'); else ask('close'); };
 $('.buttons .sound').onclick = async e => { const on = !sound.isOn, b = e.currentTarget; buzz(); if (on) { if (!await sound.start()) return; } else sound.stop(); b.innerHTML = icon(on ? 'sound' : 'quiet'); b.setAttribute('aria-pressed', on); ask('sound', { on }); };
 $('.waits .on').onclick = () => order('resume'); $('.waits .turn').onclick = () => order('flip'); $('.waits .end').onclick = () => order('end');
