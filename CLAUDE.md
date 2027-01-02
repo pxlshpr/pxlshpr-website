@@ -26,6 +26,7 @@ commit message (a pre-push hook looks for private words; if it is missing in a c
 - `/flick` is made by the Flick repo and `/pipeline`'s skills by theirs: change them there, then deploy from here.
 - `/unposted` is made by the Unposted repo, whole: `node demo/publish.mjs <this folder> https://pxlshpr.app/unposted` in there, commit here, deploy.
   GSAP moves it and isn't mine to hand on: `make/site.mjs` fetches it from npm and puts it beside; never commit it.
+- `/glidekeys` is my floating keyboard's page: words and drawing in `make/glidekeys.mjs`, `llms.txt` and pictures in `glidekeys/`. Its package's README is the full guide.
 - **Colours and dark:** some browsers darken pages by force. App colours are plain values per class (`.c-<id>`), and squares of
   colour are pictures (`chip()`), because a darkener changes backgrounds but not pictures. Words on a canvas never start at alpha 0.
 - Words: plain, short, first person. Phone first.

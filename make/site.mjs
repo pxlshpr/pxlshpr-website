@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Makes the site: node make/site.mjs [OUT]. Every app is a folder in apps/ with one app.json; nothing else has to change for a new one.
+import { glidekeys } from './glidekeys.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { createHash } from 'node:crypto'; import { execFileSync } from 'node:child_process';
 const root = path.resolve(import.meta.dirname, '..'), out = path.resolve(process.argv[2] || root + '/out');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8'), has = f => fs.existsSync(path.join(root, f));
@@ -109,7 +110,7 @@ ${bar('#me', 'Who I am')}
   <code class="one">&lt;flick-video src="film.mp4"&gt;</code>
   <div class="gos"><a class="go" href="/flick">Try it</a><a class="go second tint" href="/flick/developers">How it works</a></div>
   </div></div>
-  <div class="small"><a href="https://github.com/pxlshpr/GlassNumPad"><b>GlassNumPad</b><span>A number pad in glass for SwiftUI, with a calculator inside.</span></a><a href="https://github.com/pxlshpr/PhotoPicker"><b>PhotoPicker</b><span>A photo and video picker for SwiftUI that is yours to shape.</span></a><a href="https://github.com/pxlshpr/Shipyard"><b>Shipyard</b><span>The charts, sliders and buttons my own apps share.</span></a></div>
+  <div class="small"><a href="/glidekeys"><b>GlideKeys</b><span>A floating keyboard for one thumb, swiped. In my own apps first.</span></a><a href="https://github.com/pxlshpr/GlassNumPad"><b>GlassNumPad</b><span>A number pad in glass for SwiftUI, with a calculator inside.</span></a><a href="https://github.com/pxlshpr/PhotoPicker"><b>PhotoPicker</b><span>A photo and video picker for SwiftUI that is yours to shape.</span></a><a href="https://github.com/pxlshpr/Shipyard"><b>Shipyard</b><span>The charts, sliders and buttons my own apps share.</span></a></div>
 </div></section>
 <section class="sec hue c-gold" id="me"><div class="wrap">
   <h2>Hi, I’m Ahmed</h2>
@@ -216,9 +217,12 @@ ${bar('/#apps-list', 'All apps', true)}
 </div></section></main>
 ${end}` }));
 
+/* ---- my floating keyboard ---- */
+put('glidekeys/index.html', page({ title: 'GlideKeys: a floating keyboard you swipe', words: 'A small keyboard that floats over an iPhone app. Put it where your thumb is, and swipe your words.', url: '/glidekeys', body: bar('/', 'All my work', true) + glidekeys + end }));
+
 /* ---- everything else as it is ---- */
 put('site.css', css); copy('src/js', 'js'); copy('src/fonts', 'fonts'); copy('src/ship', 'ship'); copy('src/face.webp', 'face.webp'); copy('src/og.png', 'og.png');
-for (const f of ['api', 'package.json', 'pipeline', 'flick', 'unposted', 'cctv', 'lazeez-wa', 'chunes-benchmarks', 'chunes-benchmarks2', 'nutrikit-benchmarks', 'pipeline-ten.svg', 'pipeline-ten-light.svg', 'flick-strip.svg', 'robots.txt', 'vercel.json']) if (has(f)) copy(f, f);
+for (const f of ['api', 'package.json', 'pipeline', 'flick', 'unposted', 'glidekeys', 'cctv', 'lazeez-wa', 'chunes-benchmarks', 'chunes-benchmarks2', 'nutrikit-benchmarks', 'pipeline-ten.svg', 'pipeline-ten-light.svg', 'flick-strip.svg', 'robots.txt', 'vercel.json']) if (has(f)) copy(f, f);
 if (has('unposted')) { // GSAP moves Unposted's pages. It is free to use but not mine to hand on, so it isn't in this repo: npm gives it, once, into a cache
   const v = '3.15.1', kept = path.join(os.homedir(), '.cache/pxlshpr-site', `gsap-${v}.js`), t = kept.replace('.js', '');
   if (!fs.existsSync(kept)) { fs.mkdirSync(t, { recursive: true }); execFileSync('npm', ['pack', `gsap@${v}`, '--silent', '--pack-destination', t], { stdio: ['ignore', 'ignore', 'inherit'] }); execFileSync('tar', ['-xzf', `${t}/gsap-${v}.tgz`, '-C', t]); fs.renameSync(t + '/package/dist/gsap.min.js', kept); fs.rmSync(t, { recursive: true }); }

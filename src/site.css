@@ -273,6 +273,7 @@ dialog button { position: sticky; top: calc(10px + env(safe-area-inset-top)); z-
 /* ---- Flick, /pipeline, the end ---- */
 .tools { display: grid; gap: 18px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
 .strip { width: 100%; max-width: 440px; margin-top: 24px; }
+code.one.many { white-space: pre; } .board svg { display: block; width: 100%; max-width: 440px; height: auto; margin-top: 28px; } .two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); } .two img { width: 100%; height: auto; border-radius: 18px; } .does { padding: 0; list-style: none; max-width: 60ch; } .does li + li { margin-top: 14px; }
 code.one { display: block; width: fit-content; max-width: 100%; margin-top: 18px; padding: 13px 16px; overflow-x: auto; border-radius: 12px; background: #1F1235; color: #F3EEFF; font: 500 14px/1.4 'JetBrains Mono', monospace; white-space: nowrap; }
 .small { margin-top: 38px; display: grid; gap: 0 40px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .small a { padding: 13px 0 14px; border-top: 2px solid var(--line); text-decoration: none; } .small b { display: block; font: 620 25px/1 Handjet; } .small span { display: block; margin-top: 5px; font-size: 16px; line-height: 1.4; }

@@ -1,0 +1,51 @@
+# GlideKeys
+
+A small keyboard that floats over an iPhone or iPad app (iOS 26 and later) and is swiped with one thumb. A Swift package. It works only
+inside the apps that take it in, in every ordinary text box, with nothing to change in the boxes. The guide for people: https://pxlshpr.app/glidekeys
+The code is not open yet: in my own projects it is at ../Packages/GlideKeys, and its README.md has how it is made and how to change it.
+
+## Put it in
+
+project.yml (xcodegen), by path, since it is compiled optimised:
+
+    packages:
+      GlideKeys: { path: ../Packages/GlideKeys }
+
+As the app launches, before there is a text box (application(_:didFinishLaunchingWithOptions:)):
+
+    import GlideKeys
+    FloatingKeyboard.shared.hapticsAllowed = { Haptics.isEnabled }        // the app's own switch
+    FloatingKeyboard.shared.onEvent = { name, numbers in log(name, numbers) }  // counts and timings, never a word
+    FloatingKeyboard.shared.accent = .systemPurple
+    FloatingKeyboard.shared.start()
+
+In the app's settings: `Form { FloatingKeyboardSettings() }`. It is off until somebody chooses it there.
+
+## Make room
+
+- `.floatingKeyboardKeepsClear()` on whatever it must never cover while somebody writes (a whole chat bar, its Send button too).
+- `.makesRoomForFloatingKeyboard()` on a list that should keep room under its last row.
+- An app that listens for keyboardWillShow takes it for a keyboard only when `!FloatingKeyboard.shared.isUp`.
+
+## What can be set (FloatingKeyboard.shared)
+
+- use: .off (the start), .wide (a regular width: a foldable opened, an iPad), .always
+- size: .small, .medium, .large. corrects: put mistyped words right at the space
+- feels: any of .letters (each letter come to), .recognised (a word made out under way), .words (a word going in)
+- accent, hapticsAllowed, onEvent. serves: say no for a box that should keep the system's keyboard
+- teach(["Names", "it", "should", "know"]), forget(), useSystemKeyboard()
+- frame: where the panel is, nil while away. isUp: the box being written in has it
+
+## Left to the system's keyboard
+
+Passwords, numbers, email and web addresses, VoiceOver, a real keyboard.
+
+## Change it
+
+- swift test; tools/check-ios.sh (compiles for the iPhone); tools/look.sh <folder> (real text boxes in a hidden Mac window, with pictures). No simulator.
+- After any change to how swipes are read, run glide-bench (README). To beat: 89.5% right first time, 96.9% in the first four, of 7,147 real swipes.
+- SwipeReader reads a swipe, TapReader a mistyped word, Writer does spaces and capitals, Placement where it stands, BoardView and KeysView draw it.
+
+Not there yet: emoji, accents, other languages, phrases swiped without lifting, learning from your own swipes.
+
+Words: FrequencyWords by Hermit Dave (CC BY-SA 4.0), Tatoeba (CC BY 2.0). Swipes for testing: FUTO (MIT). An app that ships it names the first two.
