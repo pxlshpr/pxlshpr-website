@@ -43,7 +43,7 @@ ChatBar().floatingKeyboardKeepsClear()`)}
   <p>It is off until somebody turns it on. Passwords, numbers and addresses keep Apple’s keyboard, and one button brings Apple’s back anywhere.</p>
   <p>The code is open and free to use. Clone it beside your app and add the folder as a local package.</p>
   <code class="one">git clone https://github.com/pxlshpr/GlideKeys</code>
-  <div class="gos"><a class="go" href="https://github.com/pxlshpr/GlideKeys">See the code</a><a class="go second" href="/glidekeys/llms.txt">Every setting, on one page</a></div></div></section>
+  <div class="gos"><a class="go" href="https://github.com/pxlshpr/GlideKeys">See the code</a><a class="go second tint" href="/glidekeys/llms.txt">Every setting, on one page</a></div></div></section>
 <section class="sec hue c-teal"><div class="wrap"><h2>What’s missing</h2>
   <p>Emoji, accents, languages other than English, and learning the way you swipe.</p>
   <p class="soft">How common words are comes from <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a> by Hermit Dave (CC BY-SA 4.0), and what follows what from <a href="https://tatoeba.org">Tatoeba</a> (CC BY 2.0). I tested it on <a href="https://huggingface.co/datasets/futo-org/swipe.futo.org">swipes people gave to FUTO</a> (MIT).</p></div></section>
