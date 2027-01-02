@@ -36,6 +36,8 @@ In the app's settings: `Form { FloatingKeyboardSettings() }`. It is off until so
 - teach(["Names", "it", "should", "know"]), forget(), useSystemKeyboard()
 - frame: where the panel is, nil while away. isUp: the box being written in has it
 
+Numbers have a row of their own; , ? ! . are always there; a letter held gives the mark in its corner.
+
 ## Left to the system's keyboard
 
 Passwords, numbers, email and web addresses, VoiceOver, a real keyboard.
